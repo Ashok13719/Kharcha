@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kharcha admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+body{font-size:16px}
+main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 80px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;font-weight:500}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.hero{background:var(--ink);color:var(--bg);border-radius:20px;padding:26px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-bottom:16px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .l{opacity:.7;margin:0}.hero .big{font-size:clamp(44px,6vw,68px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.hero .big em{font-style:normal;color:var(--acc)}
+.hero .s{opacity:.7;margin:8px 0 0}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--bg)}
+.kp div{padding:12px 10px 12px 0;border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
+.kp span{display:block;font-size:13px;opacity:.7}.kp b{font-size:24px;font-weight:600}
+@media(max-width:520px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--sf);border-radius:18px;padding:20px}
+.card h2{font-size:19px;margin-bottom:4px}.card>p{color:var(--mute);font-size:14px;margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:20px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.bars i{display:block;width:100%;max-width:28px;background:var(--ink);border-radius:4px 4px 1px 1px;min-height:2px}
+.bars i.a{background:var(--acc)}
+.bars em{font-style:normal;font-size:11px;color:var(--mute);position:absolute;bottom:-18px;white-space:nowrap}
+.bars b{font-size:11px;font-weight:500;color:var(--mute);position:absolute;white-space:nowrap}
+.funnel .r{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:10px;align-items:center;padding:7px 0}
+.funnel .t{height:16px;background:var(--sf2);border-radius:8px;overflow:hidden}.funnel .t i{display:block;height:100%;background:var(--ink);border-radius:8px}.funnel .t i.a{background:var(--acc)}
+.funnel b{text-align:right}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1 1 240px}
+input,select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--sf);font:inherit;font-size:16px;color:inherit}
+select{padding-right:30px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td small{display:block;color:var(--mute)}
+.st{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--sf2)}
+.st.paid{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}.st.trial{background:color-mix(in srgb,var(--acc) 14%,transparent);color:light-dark(#b23500,#ff9a6b)}.st.gift{background:color-mix(in srgb,#1971c2 15%,transparent);color:light-dark(#1864ab,#74c0fc)}.st.exp{color:var(--mute)}
+.scroll{overflow-x:auto}
+.gate{max-width:520px;margin:12vh auto;background:var(--sf);border-radius:20px;padding:32px;text-align:center}
+.gate h1{font-size:30px;margin-bottom:10px}.gate p{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:9;max-width:calc(100vw - 24px)}
+dialog{border:0;border-radius:18px;padding:24px;background:var(--sf);color:var(--ink);width:min(480px,calc(100vw - 24px))}dialog::backdrop{background:#0009}
+dialog h2{font-size:22px;margin-bottom:8px}dialog p{color:var(--mute)}
+.df{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/"><img src="/assets/icon.svg" alt="">Kharcha <span style="color:var(--mute);font-weight:500">admin</span></a><nav aria-label="Admin"><a href="/app">Open app</a><a href="#" id="out">Sign out</a></nav></div></header>
+<div id="gate" class="gate" hidden></div>
+<main id="main" hidden>
+  <div class="top"><div><h1 id="hl">Business overview</h1><p id="sub"></p></div><div style="display:flex;gap:8px"><button class="btn" id="reload">Refresh</button><button class="btn" id="csv">Copy users as CSV</button></div></div>
+  <section class="hero">
+    <div><p class="l">Monthly recurring revenue</p><div class="big" id="mrr"></div><p class="s" id="arr"></p></div>
+    <div class="kp" id="kp"></div>
+  </section>
+  <div class="grid">
+    <div class="card"><h2>New sign-ups</h2><p>Last 30 days. Orange days had at least one sign-up that later paid.</p><div class="bars" id="sign"></div></div>
+    <div class="card"><h2>Revenue collected</h2><p>Successful payments by month.</p><div class="bars" id="rev"></div></div>
+    <div class="card"><h2>Trial funnel</h2><p>Everyone who has signed up so far.</p><div class="funnel" id="fun"></div></div>
+    <div class="card"><h2>Recent payments</h2><p>From Razorpay webhooks.</p><div class="scroll"><table><thead><tr><th>Date</th><th>User</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody id="pays"></tbody></table></div></div>
+  </div>
+  <section class="card">
+    <h2>Users</h2><p>Extend a trial, gift free months, cancel a subscription or delete a user.</p>
+    <div class="tools"><input id="q" type="search" placeholder="Search name or email" aria-label="Search users"><select id="f" aria-label="Filter by status"><option value="">Everyone</option><option value="paid">Paying</option><option value="trial">In trial</option><option value="gift">Gifted</option><option value="exp">Trial ended, not paying</option><option value="churn">Cancelled or failed payment</option><option value="admin">Admins</option></select></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>User</th><th>Joined</th><th>Status</th><th>Access until</th><th>Last seen</th><th>Action</th></tr></thead><tbody id="users"></tbody></table></div>
+    <div style="text-align:center;padding-top:12px" id="more"></div>
+  </section>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=iso=>{if(!iso)return'—';const d=new Date(iso);return d.getDate()+' '+MS[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')};
+const ago=iso=>{if(!iso)return'never';const m=(Date.now()-Date.parse(iso))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const lday=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let SBC,D={users:[],payments:[],prices:{monthly:49,yearly:399}},LIM=100;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4000)}
+async function api(body){const tok=(await SBC.auth.getSession()).data.session?.access_token||'';const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,...j}}
+const now=()=>Date.now(),fut=x=>x&&Date.parse(x)>now();
+function status(u){
+  if(['active','authenticated'].includes(u.sub_status)&&(!u.current_period_end||fut(u.current_period_end)))return{k:'paid',l:u.sub_status==='authenticated'?'Paid · starts after trial':(u.cancel_at_period_end?'Paid · cancelling':'Paid '+(u.plan||'')),until:u.current_period_end||u.trial_ends_at};
+  if(fut(u.comp_until))return{k:'gift',l:'Gifted',until:u.comp_until};
+  if(fut(u.trial_ends_at))return{k:'trial',l:'Trial · '+Math.ceil((Date.parse(u.trial_ends_at)-now())/864e5)+'d left',until:u.trial_ends_at};
+  if(['cancelled','halted','pending','completed'].includes(u.sub_status))return{k:'churn',l:u.sub_status==='halted'||u.sub_status==='pending'?'Payment failed':'Cancelled',until:u.current_period_end};
+  return{k:'exp',l:'Trial ended',until:u.trial_ends_at};
+}
+function bars(el,rows,fmt){const m=Math.max(1,...rows.map(r=>r.v));el.innerHTML=rows.map((r,i)=>`<div title="${esc(r.t)}"><b style="bottom:calc(${r.v/m*100}% + 2px)">${r.v&&rows.length<=14?esc(fmt(r.v)):''}</b><i class="${r.a?'a':''}" style="height:${r.v/m*100}%"></i><em>${i%Math.ceil(rows.length/8)===0||rows.length<=14?esc(r.lab):''}</em></div>`).join('')}
+function render(){
+  const U=D.users,P=D.payments,pr=D.prices;const S=U.map(u=>({u,s:status(u)}));
+  const paidIds=new Set(P.filter(p=>p.status==='captured').map(p=>p.user_id));
+  const live=S.filter(x=>x.s.k==='paid'&&x.u.sub_status==='active');
+  const mrr=live.reduce((a,x)=>a+(x.u.plan==='yearly'?pr.yearly/12:pr.monthly),0);
+  const cnt=k=>S.filter(x=>x.s.k===k).length;
+  const ended=U.filter(u=>!fut(u.trial_ends_at)||paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status));
+  const conv=ended.length?ended.filter(u=>paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status)).length/ended.length:0;
+  const cap=P.filter(p=>p.status==='captured');const rev=cap.reduce((a,p)=>a+ +p.amount,0);
+  const rev30=cap.filter(p=>Date.parse(p.created_at)>now()-30*864e5).reduce((a,p)=>a+ +p.amount,0);
+  const wk=U.filter(u=>Date.parse(u.created_at)>now()-7*864e5).length;
+  const act7=U.filter(u=>u.last_seen_at&&Date.parse(u.last_seen_at)>now()-7*864e5).length;
+  $('#sub').textContent=`${U.length.toLocaleString('en-IN')} users · updated ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
+  $('#mrr').innerHTML=`${inr(mrr)}<em>/mo</em>`;
+  $('#arr').textContent=`${inr(mrr*12)} a year at today's run-rate · ${live.length} paying subscriber${live.length===1?'':'s'}`;
+  $('#kp').innerHTML=[['Paying now',live.length],['Subscribed, trial running',S.filter(x=>x.s.k==='paid'&&x.u.sub_status==='authenticated').length],['In free trial',cnt('trial')],['Trial → paid',Math.round(conv*100)+'%'],['Collected (30 days)',inr(rev30)],['Collected all time',inr(rev)],['Sign-ups this week',wk],['Active this week',act7],['Churned',cnt('churn')]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=lday(d);const us=U.filter(u=>lday(new Date(u.created_at))===k);days.push({v:us.length,a:us.some(u=>paidIds.has(u.id)||u.sub_status==='active'),lab:d.getDate()+' '+MS[d.getMonth()],t:`${fd(d)}: ${us.length} sign-ups`})}
+  bars($('#sign'),days,v=>v);
+  const mo={};cap.forEach(p=>{const k=p.created_at.slice(0,7);mo[k]=(mo[k]||0)+ +p.amount});const mk=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=lday(d).slice(0,7);mk.push({v:mo[k]||0,a:i===0,lab:MS[d.getMonth()],t:`${MS[d.getMonth()]} ${d.getFullYear()}: ${inr(mo[k]||0)}`})}
+  bars($('#rev'),mk,v=>v>=1000?'₹'+(v/1000).toFixed(1)+'k':inr(v));
+  const fn=[['Signed up',U.length,''],['Came back after day 1',U.filter(u=>u.last_seen_at&&Date.parse(u.last_seen_at)-Date.parse(u.created_at)>864e5).length,''],['Trial ended',ended.length,''],['Ever paid',U.filter(u=>paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status)).length,'a'],['Paying now',live.length,'a']];
+  $('#fun').innerHTML=fn.map(([l,v,c])=>`<div class="r"><span>${l}</span><div class="t"><i class="${c}" style="width:${U.length?v/U.length*100:0}%"></i></div><b>${v}</b></div>`).join('');
+  const em=Object.fromEntries(U.map(u=>[u.id,u.email]));
+  $('#pays').innerHTML=P.slice(0,12).map(p=>`<tr><td>${fd(p.created_at)}</td><td>${esc(em[p.user_id]||'deleted user')}</td><td>${esc(p.status)}</td><td style="text-align:right;font-weight:600">${inr(p.amount)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mute)">No payments yet.</td></tr>';
+  renderUsers(S);
+}
+function renderUsers(S){
+  S=S||D.users.map(u=>({u,s:status(u)}));const q=$('#q').value.trim().toLowerCase(),f=$('#f').value;
+  const L=S.filter(({u,s})=>(!q||(u.email+' '+(u.name||'')).toLowerCase().includes(q))&&(!f||(f==='admin'?u.is_admin:s.k===f)));
+  $('#users').innerHTML=L.slice(0,LIM).map(({u,s})=>`<tr><td><b>${esc(u.name||'—')}</b>${u.is_admin?' <span class="st">admin</span>':''}<small>${esc(u.email)}</small></td><td>${fd(u.created_at)}</td><td><span class="st ${s.k==='churn'?'exp':s.k}">${esc(s.l)}</span></td><td>${fd(s.until)}</td><td>${ago(u.last_seen_at)}</td><td><select data-id="${esc(u.id)}" aria-label="Action for ${esc(u.email)}"><option value="">Choose…</option><option value="extend_trial:7">Extend trial 7 days</option><option value="grant:30">Gift 1 month free</option><option value="grant:365">Gift 1 year free</option><option value="revoke">End trial / gift now</option>${u.sub_id&&['active','authenticated','pending'].includes(u.sub_status)?'<option value="cancel_sub">Cancel subscription now</option>':''}<option value="set_admin:${u.is_admin?0:1}">${u.is_admin?'Remove admin':'Make admin'}</option><option value="delete_user">Delete user and data</option></select></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--mute)">No users match.</td></tr>';
+  $('#more').innerHTML=L.length>LIM?`<button class="btn" id="mb">Show more (${L.length-LIM} left)</button>`:'';
+}
+const LABEL={extend_trial:'extend the trial by 7 days',grant:'gift free access',revoke:'end their trial or gift now',cancel_sub:'cancel their subscription immediately (no more charges)',set_admin:'change admin access',delete_user:'permanently delete this user and all their data'};
+function confirmAct(sel){
+  const[a,v]=sel.value.split(':');const u=D.users.find(x=>x.id===sel.dataset.id);sel.value='';if(!a||!u)return;
+  const d=$('#dlg');d.innerHTML=`<h2>Are you sure?</h2><p>This will ${esc(a==='grant'?`gift ${v==='365'?'1 year':'1 month'} of free access to`:LABEL[a]+' for')} <b>${esc(u.email)}</b>.</p><div class="df"><button class="btn" id="no">Cancel</button><button class="btn pri" id="yes">Confirm</button></div>`;d.showModal();
+  $('#no').onclick=()=>d.close();
+  $('#yes').onclick=async()=>{$('#yes').disabled=true;const body={action:a,user_id:u.id};if(a==='extend_trial'||a==='grant')body.days=+v;if(a==='set_admin')body.value=v==='1';const j=await api(body);d.close();if(!j.ok){toast(j.error||'Failed');return}toast('Done');if(j.deleted)D.users=D.users.filter(x=>x.id!==j.deleted);else if(j.user)Object.assign(u,j.user);render()};
+}
+async function load(){const j=await api({action:'list'});if(!j.ok){gate(j.status===403?'This account is not an admin.':j.error||'Could not load data.',j.status===403);return}D=j;$('#gate').hidden=true;$('#main').hidden=false;render()}
+function gate(msg,signed){const g=$('#gate');g.hidden=false;$('#main').hidden=true;g.innerHTML=`<h1>Admin</h1><p>${esc(msg)}</p><p style="font-size:14px">${signed?'Ask an existing admin to make you one, or run the SQL line at the bottom of supabase/schema.sql with your email.':''}</p><a class="btn pri" href="/app#login">${signed?'Back to the app':'Sign in'}</a>`}
+document.addEventListener('change',e=>{if(e.target.matches('#users select'))confirmAct(e.target);if(e.target.id==='f'){LIM=100;renderUsers()}});
+document.addEventListener('click',e=>{if(e.target.id==='mb'){LIM+=100;renderUsers()}});
+$('#q').addEventListener('input',()=>{LIM=100;renderUsers()});
+$('#reload').onclick=load;
+$('#out').onclick=async e=>{e.preventDefault();await SBC.auth.signOut();location.href='/'};
+$('#csv').onclick=async()=>{const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const t=['Name,Email,Joined,Status,Plan,Access until,Last seen',...D.users.map(u=>{const s=status(u);return[u.name,u.email,u.created_at,s.l,u.plan,s.until,u.last_seen_at].map(q).join(',')})].join('\n');try{await navigator.clipboard.writeText(t);toast(`Copied ${D.users.length} users`)}catch(e){toast('Copy was blocked by the browser')}};
+(async()=>{
+  let cfg;try{cfg=await (await fetch('/api/config')).json()}catch(e){gate('Could not reach the server.');return}
+  SBC=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  const s=(await SBC.auth.getSession()).data.session;if(!s){gate('Sign in with your admin account first.');return}
+  load();
+})();
+}
+</script>
+</body>
+</html>
