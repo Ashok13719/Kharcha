@@ -1,8 +1,15 @@
 // Shared helpers for the serverless API. Files starting with "_" are not routes on Vercel.
 import crypto from 'node:crypto';
 
+// Alternative names set by the Supabase ↔ Vercel integration.
+const ALIASES = {
+  SUPABASE_URL: ['NEXT_PUBLIC_SUPABASE_URL'],
+  SUPABASE_ANON_KEY: ['NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'],
+  SUPABASE_SERVICE_ROLE_KEY: ['SUPABASE_SECRET_KEY'],
+};
 export const env = (k, fallback) => {
-  const v = process.env[k];
+  let v = process.env[k];
+  for (const a of ALIASES[k] || []) if (v === undefined || v === '') v = process.env[a];
   if (v === undefined || v === '') {
     if (fallback !== undefined) return fallback;
     throw new Error(`Server is missing the ${k} setting`);
