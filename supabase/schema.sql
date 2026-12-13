@@ -91,5 +91,10 @@ $$;
 grant execute on function public.touch() to authenticated;
 grant execute on function public.has_access(uuid) to authenticated;
 
+-- Table access for signed-in users (row level security above still limits them to their own rows).
+grant select on public.profiles to authenticated;
+grant select on public.payments to authenticated;
+grant select, insert, update on public.user_data to authenticated;
+
 -- AFTER you sign up on your own website, run this once (with your email) to become the admin:
 -- update public.profiles set is_admin = true where email = 'you@example.com';
