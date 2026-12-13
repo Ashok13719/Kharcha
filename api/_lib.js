@@ -37,11 +37,15 @@ export function send(res, code, obj) {
 const sbUrl = () => env('SUPABASE_URL').replace(/\/$/, '');
 
 // Supabase REST call with the service-role key (bypasses row level security — server only!)
-export async function sb(path, { method = 'GET', body, headers = {} } = {}) {
+// New-style keys (sb_secret_…, sb_publishable_…) are not JWTs: send them only as apikey.
+export const adminHeaders = () => {
   const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  return key.startsWith('sb_') ? { apikey: key } : { apikey: key, authorization: 'Bearer ' + key };
+};
+export async function sb(path, { method = 'GET', body, headers = {} } = {}) {
   const r = await fetch(sbUrl() + path, {
     method,
-    headers: { apikey: key, authorization: 'Bearer ' + key, 'content-type': 'application/json', ...headers },
+    headers: { ...adminHeaders(), 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const t = await r.text();

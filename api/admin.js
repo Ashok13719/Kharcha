@@ -1,5 +1,6 @@
 // Admin-only actions. The caller must have profiles.is_admin = true.
 import { env, send, jsonBody, currentUser, getProfile, patchProfile, sb, rzp, subToProfile, prices, route } from './_lib.js';
+import { adminHeaders } from './_lib.js';
 
 const later = (from, days) => new Date(Math.max(Date.now(), from ? new Date(from).getTime() : 0) + days * 864e5).toISOString();
 
@@ -39,8 +40,7 @@ export default route(async (req, res) => {
       if (p.sub_id && ['active', 'authenticated', 'pending'].includes(p.sub_status)) {
         try { await rzp(`/subscriptions/${encodeURIComponent(p.sub_id)}/cancel`, { method: 'POST', body: { cancel_at_cycle_end: 0 } }); } catch (e) { console.error(e); }
       }
-      const key = env('SUPABASE_SERVICE_ROLE_KEY');
-      const r = await fetch(env('SUPABASE_URL').replace(/\/$/, '') + '/auth/v1/admin/users/' + user_id, { method: 'DELETE', headers: { apikey: key, authorization: 'Bearer ' + key } });
+            const r = await fetch(env('SUPABASE_URL').replace(/\/$/, '') + '/auth/v1/admin/users/' + user_id, { method: 'DELETE', headers: adminHeaders() });
       if (!r.ok) return send(res, 500, { error: 'Delete failed.' });
       return send(res, 200, { ok: true, deleted: user_id });
     }
