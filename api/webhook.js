@@ -42,5 +42,17 @@ export default route(async (req, res) => {
     });
   }
 
+  // Refund of a one-time payment: mark it refunded and end the Pro time it paid for.
+  const refund = evt.payload?.refund?.entity;
+  if (refund && (evt.event === 'refund.processed' || evt.event === 'refund.created')) {
+    const rows = await sb(`/rest/v1/payments?razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}&select=user_id,status`);
+    if (rows[0]) {
+      await sb(`/rest/v1/payments?razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}`, { method: 'PATCH', body: { status: 'refunded' } });
+      if (rows[0].user_id && rows[0].status !== 'refunded') {
+        await patchProfile(rows[0].user_id, { sub_status: 'refunded', current_period_end: new Date().toISOString() });
+      }
+    }
+  }
+
   send(res, 200, { ok: true });
 });

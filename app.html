@@ -440,6 +440,7 @@ dialog[open]{animation:dlgIn .26s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdro
 .sec .lockic{color:var(--pos)}.sec b{display:block}.sec span{font-size:14px;color:var(--mute)}
 @media(max-width:520px){.sec{grid-template-columns:auto minmax(0,1fr)}.sec .btn{grid-column:1/-1}}
 /* bank password hints */
+.testpay{grid-column:1/-1;margin:0;background:#fff3bf;color:#5c3c00;border-radius:12px;padding:10px 14px;font-size:14px}
 .pwhint{display:grid;gap:8px;background:var(--sf2);border-radius:14px;padding:14px}
 .pwr{display:grid;gap:2px}.pwr b{font-size:14px}.pwr span{font-size:14px;color:var(--mute)}
 .pwex code{font:700 15px Geist,system-ui,sans-serif;letter-spacing:.04em;color:var(--ink);background:var(--sf);padding:1px 6px;border-radius:6px}
@@ -1293,7 +1294,8 @@ const trialDays=()=>PROF?Math.ceil((Date.parse(PROF.trial_ends_at)-nowMs())/864e
 function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=trialDays();return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
 function paintAcct(){$('#pill').textContent=planStatus();const n=(PROF?.name||USER?.email||'?').trim();$('#avatar').textContent=n[0]?.toUpperCase()||'?'}
 async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};paintAcct()}
-function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
+const TESTPAY=()=>String(CFG?.razorpayKeyId||'').startsWith('rzp_test_');
+function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return(TESTPAY()?'<p class="testpay"><b>Test mode.</b> Payments are simulated by Razorpay: no real money is charged, and UPI requests approve themselves after a few seconds.</p>':'')+`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
 function gate(){
   const ok=hasAccess();$('#pay').hidden=ok||!USER||!$('#lock').hidden;if(!ok&&USER)$('#plans').innerHTML=plansHTML();
   const d=trialDays(),p=PROF;const show=USER&&p&&!p.is_admin&&!paidLive(p)&&!(p.comp_until&&Date.parse(p.comp_until)>nowMs())&&d>0&&d<=3;
@@ -1400,7 +1402,7 @@ async function buy(plan,b){
     if(!j.ok){toast(j.error||'Could not start the payment');return}
     closeDlg();                       // the account popup would otherwise sit on top of Razorpay
     $('#pay').hidden=true;            // hide the paywall while Razorpay is open
-    const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:plan==='yearly'?'Pro for 1 year':'Pro for 1 month',prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
+    const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:(TESTPAY()?'TEST MODE · ':'')+(plan==='yearly'?'Pro for 1 year':'Pro for 1 month'),prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
       handler:async r=>{toast('Confirming your payment…');const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();toast(`Payment successful. Kharcha Pro is active until ${dShort(PROF.current_period_end)}.`,[],8000)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
       modal:{ondismiss:()=>{gate();toast('Payment cancelled. You have not been charged.')}}});
     rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')+'. You have not been charged.',[],9000));

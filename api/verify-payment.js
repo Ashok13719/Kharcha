@@ -20,9 +20,18 @@ export default route(async (req, res) => {
   const order = await rzp('/orders/' + encodeURIComponent(razorpay_order_id));
   if (order?.notes?.user_id !== u.id) return send(res, 400, { error: 'This payment does not match your account.' });
   const plan = DAYS[order.notes.plan] ? order.notes.plan : 'monthly';
-  const pay = await rzp('/payments/' + encodeURIComponent(razorpay_payment_id));
-  if (pay.order_id !== razorpay_order_id || !['captured', 'authorized'].includes(pay.status)) {
-    return send(res, 400, { error: 'Payment is not complete yet.' });
+  let pay = await rzp('/payments/' + encodeURIComponent(razorpay_payment_id));
+  if (pay.order_id !== razorpay_order_id) return send(res, 400, { error: 'This payment does not match the order.' });
+  if (pay.amount !== order.amount || pay.currency !== order.currency) return send(res, 400, { error: 'The amount paid does not match the plan price.' });
+
+  // "authorized" = the bank has only blocked the money. Collect it now, so nobody gets Pro for a payment
+  // that would later be released back to them. Only a fully "captured" payment unlocks Pro.
+  if (pay.status === 'authorized') {
+    try { pay = await rzp(`/payments/${encodeURIComponent(pay.id)}/capture`, { method: 'POST', body: { amount: pay.amount, currency: pay.currency } }); }
+    catch (e) { console.error('capture', e); }
+  }
+  if (pay.status !== 'captured') {
+    return send(res, 402, { error: 'Your payment has not been completed yet. If money was taken, it will be returned to you automatically by your bank.' });
   }
 
   // Record the payment once. If it was already recorded, don't extend access twice.
