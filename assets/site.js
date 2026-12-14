@@ -2,7 +2,7 @@
 // your legal business name, address, email and phone. They fill in the footer and the legal pages.
 window.BIZ = {
   brand: 'Kharcha',
-  legalName: 'Kharcha Labs', // e.g. "G. Ashok Kumar" (sole proprietor) or your company name
+  legalName: 'Kharcha Labs', // trade or company name shown on the site
   address: '',              // full postal address, e.g. "12, Main Road, Anna Nagar, Chennai, Tamil Nadu 600040"
   email: '',                // e.g. "support@yourdomain.in"
   phone: '',                // e.g. "+91 98xxxxxxxx"
