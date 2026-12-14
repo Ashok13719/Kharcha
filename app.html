@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script>try{localStorage.getItem('kh.pro')&&document.documentElement.classList.add('pro')}catch(e){}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--sf:light-dark(#fff,#1d1f22);--sf2:light-dark(#f2f3f4,#27292d);--ink:light-dark(#0b0b0c,#f1f2f3);--mute:light-dark(#585c63,#9ea3ab);--line:light-dark(#d5d7db,#34373c);--acc:#ff4f00;--acc2:light-dark(#fff0e8,#3a1c0e);--pos:light-dark(#0f7a3c,#4ade80);--neg:light-dark(#c2410c,#ff8f62);--r:16px}
@@ -32,7 +33,7 @@ pre,.scroll{overflow-x:auto}
 <style>
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid transparent;border-radius:11px;background:var(--sf2);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
 .btn:hover{border-color:var(--line)}
-.btn.pri{background:var(--acc);color:#fff}.btn.pri:hover{background:#e84700}
+.btn.pri{background:var(--acc);color:#fff}.btn.pri:hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
 .btn.ghost{background:transparent;border-color:var(--line)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .btn.danger{color:var(--neg)}
@@ -56,8 +57,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:point
 <div class="dock">
 <header class="top">
   <a class="brand" href="/" aria-label="Kharcha home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 21h18" stroke="var(--bg)" stroke-width="2"/><path d="M9 21v-4M13 21v-7M17 21v-9" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path d="M21 21V9" stroke="#ff4f00" stroke-width="2.6" stroke-linecap="round"/></svg>
-    Kharcha
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7 21h18" stroke="var(--bg)" stroke-width="2"/><path d="M9 21v-4M13 21v-7M17 21v-9" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="bmk" d="M21 21V9" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round"/></svg>
+    Kharcha<span class="prochip">PRO</span>
   </a>
   <nav class="tabs" aria-label="Sections">
     <a href="#overview">Overview</a><a href="#transactions">Transactions</a><a href="#budgets">Budgets</a><a href="#insights">Insights</a><a href="#manage">Settings</a>
@@ -493,6 +494,35 @@ dialog[open]{animation:dlgIn .26s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdro
 .plan p{margin:0;color:var(--mute);font-size:14px}
 .badge{position:absolute;top:-11px;right:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
 .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;justify-content:space-between;align-items:center}
+/* ---------- Pro theme ---------- */
+@property --acc{syntax:'<color>';inherits:true;initial-value:#ff4f00}
+html.pro{--acc:#7048e8;--acc2:light-dark(#efeafe,#251d47);--bg:light-dark(#eceaf4,#100e18);--sf:light-dark(#fff,#1a1726);--sf2:light-dark(#f3f1fa,#252134);--line:light-dark(#d9d5e8,#342f48);--gold:#f5b83d}
+.prochip{display:none;margin-left:2px;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:99px;color:#fff;background:linear-gradient(135deg,#7048e8,#b06cf6 55%,#f5b83d);background-size:200% 100%;animation:shine 6s linear infinite}
+html.pro .prochip{display:inline-block}
+html.pro .brand .bmk{stroke:var(--gold)}
+html.pro .btn.pri{background:linear-gradient(135deg,#7048e8,#9c5cf6)}
+html.pro .btn.pri:hover{background:linear-gradient(135deg,#6236e0,#8c4ae8)}
+html.pro .av{background:linear-gradient(135deg,#7048e8,#b06cf6);color:#fff;box-shadow:0 0 0 2px var(--sf),0 0 0 4px var(--gold)}
+html.pro #pill{background:linear-gradient(90deg,var(--acc),#b06cf6,var(--gold),var(--acc));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+html.pro .acctb{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+@keyframes shine{to{background-position:-200% 0}}
+/* smooth switch when the browser has no view transitions */
+html.thswap,html.thswap body,html.thswap .card,html.thswap .top{transition:--acc 1s ease,background-color 1s ease,border-color 1s ease,color 1s ease}
+/* circular reveal from the account button */
+html.vtpro::view-transition-old(root){animation:none}
+html.vtpro::view-transition-new(root){animation:proReveal 1.15s cubic-bezier(.65,0,.25,1) both}
+@keyframes proReveal{from{clip-path:circle(0 at var(--vx) var(--vy))}to{clip-path:circle(var(--vr) at var(--vx) var(--vy))}}
+.prowel{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:color-mix(in srgb,#100e18 45%,transparent);backdrop-filter:blur(3px);animation:fadeIn .35s ease both;cursor:pointer}
+.prowel.out{animation:fadeOut .45s ease both}
+.prowel .pwc{position:relative;overflow:hidden;width:min(92vw,400px);background:var(--sf);border-radius:24px;padding:34px 28px 28px;text-align:center;box-shadow:0 30px 80px -20px #7048e880;animation:pwPop .6s cubic-bezier(.2,1.3,.4,1) both}
+.prowel .pwc::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#7048e8,#b06cf6,#f5b83d,#7048e8);background-size:200% 100%;animation:shine 3s linear infinite}
+.prowel .pwi{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#7048e8,#b06cf6 60%,#f5b83d);color:#fff;animation:pwSpin .9s .15s cubic-bezier(.2,1.2,.4,1) both}
+.prowel h3{font-size:24px;margin-bottom:8px}.prowel p{margin:0;color:var(--mute)}
+.prowel .spk{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--gold);opacity:0;animation:spk 1.4s ease-out both}
+@keyframes pwPop{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pwSpin{from{transform:scale(.3) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spk{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(1)}}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
 </style>
 <div class="boot" id="boot"><div class="bootc"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path class="b1" d="M9 21v-4" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b2" d="M13 21v-7" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b3" d="M17 21v-9" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b4" d="M21 21V9" stroke="#ff4f00" stroke-width="2.6" stroke-linecap="round"/></svg><p>Opening Kharcha…</p></div></div>
 <div class="auth lock" id="lock" hidden>
@@ -1218,7 +1248,7 @@ const ACT={
   idoit:doImport,undo,
   hideCheck:()=>{S.set.hideChecklist=true;save();render()},goBud:()=>{location.hash='#budgets'},goIns:()=>{location.hash='#insights'},
   account:()=>openAcct(),
-  signout:async()=>{await forgetKey();try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(e){}await SBC.auth.signOut();location.href='/'},
+  signout:async()=>{await forgetKey();try{localStorage.removeItem(KEY);localStorage.removeItem('kh.pro');sessionStorage.clear()}catch(e){}await SBC.auth.signOut();location.href='/'},
   lockMode:b=>showLock(b.dataset.m,''),
   copyRc:b=>copyText(b.dataset.rc,'Recovery code'),
   newRc:async b=>{if(!DK)return;b.disabled=true;const rc=await newRecovery();if(await push())showRecovery(rc,false);else{b.disabled=false;toast('Could not create a new code. Try again.')}},
@@ -1292,7 +1322,26 @@ function paidLive(p=PROF){return!!p&&['active','authenticated'].includes(p.sub_s
 function hasAccess(p=PROF){return!!p&&(p.is_admin||Date.parse(p.trial_ends_at)>nowMs()||(!!p.comp_until&&Date.parse(p.comp_until)>nowMs())||paidLive(p))}
 const trialDays=()=>PROF?Math.ceil((Date.parse(PROF.trial_ends_at)-nowMs())/864e5):0;
 function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=trialDays();return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
-function paintAcct(){$('#pill').textContent=planStatus();const n=(PROF?.name||USER?.email||'?').trim();$('#avatar').textContent=n[0]?.toUpperCase()||'?'}
+const isPro=(p=PROF)=>paidLive(p)||(!!p?.comp_until&&Date.parse(p.comp_until)>nowMs());
+function proWelcome(){
+  const until=PROF?.current_period_end||PROF?.comp_until;
+  const w=document.createElement('div');w.className='prowel';w.setAttribute('role','status');
+  w.innerHTML=`<div class="pwc"><div class="pwi"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.3 6.8.6-5.2 4.5 1.6 6.6L12 16.6 6.2 20l1.6-6.6L2.6 8.9l6.8-.6z"/></svg></div><h3>Welcome to Kharcha Pro</h3><p>Your new Pro look is ready.${until?` Pro is active until ${esc(dShort(until))}.`:''}</p></div>`;
+  const c=w.firstChild;
+  for(let i=0;i<18;i++){const s=document.createElement('i');s.className='spk';const a=i/18*Math.PI*2,d=120+Math.random()*90;s.style.cssText=`left:50%;top:92px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;animation-delay:${.2+Math.random()*.25}s;background:${i%3?'#f5b83d':'#b06cf6'}`;c.appendChild(s)}
+  const bye=()=>{if(w.classList.contains('out'))return;w.classList.add('out');setTimeout(()=>w.remove(),450)};
+  w.onclick=bye;setTimeout(bye,4200);document.body.appendChild(w)}
+function applyTheme(celebrate=false){
+  const on=isPro(),r=document.documentElement;
+  try{on?localStorage.setItem('kh.pro','1'):localStorage.removeItem('kh.pro')}catch(e){}
+  if(r.classList.contains('pro')===on){if(celebrate&&on)proWelcome();return}
+  if(!celebrate||!on||matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.toggle('pro',on);if(celebrate&&on)proWelcome();return}
+  const b=($('#acctBtn')||document.body).getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  r.style.setProperty('--vx',x+'px');r.style.setProperty('--vy',y+'px');r.style.setProperty('--vr',Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+'px');
+  if(document.startViewTransition){r.classList.add('vtpro');const t=document.startViewTransition(()=>r.classList.add('pro'));t.finished.finally(()=>{r.classList.remove('vtpro');proWelcome()})}
+  else{r.classList.add('thswap');requestAnimationFrame(()=>r.classList.add('pro'));setTimeout(()=>r.classList.remove('thswap'),1100);setTimeout(proWelcome,600)}
+}
+function paintAcct(){$('#pill').textContent=planStatus();const n=(PROF?.name||USER?.email||'?').trim();$('#avatar').textContent=n[0]?.toUpperCase()||'?';applyTheme()}
 async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};paintAcct()}
 const TESTPAY=()=>String(CFG?.razorpayKeyId||'').startsWith('rzp_test_');
 function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return(TESTPAY()?'<p class="testpay"><b>Test mode.</b> Payments are simulated by Razorpay: no real money is charged, and UPI requests approve themselves after a few seconds.</p>':'')+`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
@@ -1403,7 +1452,7 @@ async function buy(plan,b){
     closeDlg();                       // the account popup would otherwise sit on top of Razorpay
     $('#pay').hidden=true;            // hide the paywall while Razorpay is open
     const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:(TESTPAY()?'TEST MODE · ':'')+(plan==='yearly'?'Pro for 1 year':'Pro for 1 month'),prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
-      handler:async r=>{toast('Confirming your payment…');const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();toast(`Payment successful. Kharcha Pro is active until ${dShort(PROF.current_period_end)}.`,[],8000)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
+      handler:async r=>{const ct=toast('Confirming your payment…',[],30000);const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});ct.remove();if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();setTimeout(()=>applyTheme(true),250)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
       modal:{ondismiss:()=>{gate();toast('Payment cancelled. You have not been charged.')}}});
     rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')+'. You have not been charged.',[],9000));
     rz.open();
