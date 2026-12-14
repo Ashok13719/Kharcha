@@ -70,6 +70,15 @@
 .final{background:var(--acc);color:#fff;text-align:center}
 .final h2{margin:auto;color:#fff}.final p{opacity:.9;font-size:19px;margin:14px auto 26px}
 .final .btn{background:#fff;color:#0b0b0c}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.dev{animation:devIn .9s cubic-bezier(.2,.7,.2,1) both}.dev .sc i{animation:gx 1s cubic-bezier(.2,.7,.2,1) .35s both;transform-origin:left}
+.dev .sc u{animation:fi .5s ease 1.2s both}.chipx span{animation:fi .5s ease both}.chipx span:nth-child(1){animation-delay:1.3s}.chipx span:nth-child(2){animation-delay:1.45s}.chipx span:nth-child(3){animation-delay:1.6s}
+.hero h1{animation:up .8s cubic-bezier(.2,.7,.2,1) both}.hero .lead{animation:up .8s cubic-bezier(.2,.7,.2,1) .08s both}.hero .cta{animation:up .8s cubic-bezier(.2,.7,.2,1) .16s both}
+@keyframes devIn{from{opacity:0;transform:translateY(24px) scale(.98)}}@keyframes gx{from{transform:scaleX(0)}}@keyframes fi{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.btn{transition:transform .12s,box-shadow .2s,background .2s}.btn:active{transform:scale(.97)}.btn.pri:hover{box-shadow:0 10px 26px -10px #ff4f00}
+.step,.pc,.priv li{transition:transform .25s,box-shadow .25s}.step:hover,.pc:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px #0005}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -134,7 +143,8 @@
 <section class="band" style="padding-top:0"><div class="wrap priv">
   <div><h2>Your statements are yours.</h2><p class="sub">Built with privacy as the default, not as an afterthought.</p></div>
   <ul>
-    <li><b>Files are read in your browser</b><span>Your PDF or Excel file never leaves your device. Only the extracted transactions are saved to your account.</span></li>
+    <li><b>End-to-end encrypted</b><span>Your transactions are locked on your device with a key only you hold. Our servers only ever see scrambled data — not even the Kharcha team can read it.</span></li>
+    <li><b>Files are read in your browser</b><span>Your PDF or Excel file never leaves your device. Statement passwords are never sent or stored.</span></li>
     <li><b>No bank login, ever</b><span>Kharcha never asks for net-banking passwords or OTPs. You upload what you choose.</span></li>
     <li><b>Delete everything in one click</b><span>Delete your account and every transaction is erased permanently.</span></li>
     <li><b>We never sell your data</b><span>No ads, no data brokers. You pay for the product, so you aren't the product.</span></li>
@@ -149,6 +159,7 @@
     <details><summary>How do I pay?</summary><p>Through Razorpay with UPI, debit or credit card, or net banking. Each payment buys 30 or 365 days of Pro. Nothing renews automatically; we'll remind you before it ends.</p></details>
     <details><summary>Do I have to cancel?</summary><p>No. Payments are one-time, so there's nothing to cancel. When your paid time ends, simply don't renew.</p></details>
     <details><summary>What happens to my data after the trial if I don't pay?</summary><p>It stays safely in your account, and you can still copy it out as CSV. Subscribe anytime to keep tracking, or delete your account to erase it.</p></details>
+    <details><summary>Can anyone at Kharcha see my transactions?</summary><p>No. Your data is encrypted in your browser before it is saved, using a key derived from your password. We store only scrambled data. When you join you get a recovery code; keep it safe, because if you lose both your password and that code, nobody can recover your data.</p></details>
     <details><summary>Is this financial advice?</summary><p>No. Kharcha organises your own transactions so you can make your own decisions. It doesn't recommend investments or products.</p></details>
   </div>
 </div></section>
@@ -165,8 +176,9 @@
     <div><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/app">Sign up</a><a href="/app#login">Sign in</a></div>
     <div><h4>Company</h4><a href="/contact">Contact us</a><a href="/terms">Terms &amp; conditions</a><a href="/privacy">Privacy policy</a><a href="/refund">Refund &amp; cancellation</a></div>
   </div>
-  <div class="fine">© <span id="yr"></span> Kharcha. Prices in Indian rupees, inclusive of applicable taxes.</div>
+  <div class="fine">Kharcha is a personal expense organiser. It is not a bank, payment service or financial adviser, and nothing on this site is financial, investment, tax or legal advice. Insights are automatic and may be inaccurate; always verify figures with your bank.<br>© <span id="yr"></span> Kharcha. Prices in Indian rupees, inclusive of applicable taxes.</div>
 </div></footer>
 <script src="/assets/site.js"></script>
+<script>{const els=document.querySelectorAll('.band h2,.step,.feat div,.pc,.priv li,.faq details');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach((el,i)=>{el.classList.add('rv');el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)})}}</script>
 </body>
 </html>

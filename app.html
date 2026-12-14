@@ -9,7 +9,8 @@
 <link rel="icon" href="/assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--sf:light-dark(#fff,#1d1f22);--sf2:light-dark(#f2f3f4,#27292d);--ink:light-dark(#0b0b0c,#f1f2f3);--mute:light-dark(#585c63,#9ea3ab);--line:light-dark(#d5d7db,#34373c);--acc:#ff4f00;--acc2:light-dark(#fff0e8,#3a1c0e);--pos:light-dark(#0f7a3c,#4ade80);--neg:light-dark(#c2410c,#ff8f62);--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -48,8 +49,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:point
 .tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
 .tabs a{flex:none;padding:10px 14px;border-radius:10px;text-decoration:none;color:var(--mute);font-weight:500}
 .tabs a:hover{color:var(--ink)}.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a:not([aria-current]):hover{background:var(--sf2)}
 .acts{display:flex;gap:8px}
-@media(max-width:760px){.tabs{order:3;flex-basis:100%}.acts{margin-left:auto}}
+@media(max-width:1180px){.tabs{order:3;flex-basis:100%}.acts{margin-left:auto}}
 </style>
 <div class="dock">
 <header class="top">
@@ -58,13 +60,13 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:point
     Kharcha
   </a>
   <nav class="tabs" aria-label="Sections">
-    <a href="#overview">Overview</a><a href="#transactions">Transactions</a><a href="#budgets">Budgets</a><a href="#insights">Insights</a><a href="#manage">Categories &amp; data</a>
+    <a href="#overview">Overview</a><a href="#transactions">Transactions</a><a href="#budgets">Budgets</a><a href="#insights">Insights</a><a href="#manage">Settings</a>
   </nav>
   <div class="acts">
-    <button class="btn ghost" data-act="add" title="Add a transaction (N)">Add</button>
-    <button class="btn ghost" data-act="paste" title="Paste rows copied from net banking">Paste</button>
-    <button class="btn pri" data-act="imp" title="Import a statement (I)">Import statement</button>
-    <button class="btn ghost acctb" data-act="account" id="acctBtn" title="Your account and plan"><span id="sync" class="sync"></span><span id="pill">Account</span></button>
+    <details class="pop addm" id="addMenu"><summary class="btn ghost" title="Add transactions another way">+<span class="hide-s"> Add</span></summary>
+      <div class="popb menu"><button class="mi" data-act="add"><b>Add one transaction</b><span>Cash spends or anything not in a statement</span></button><button class="mi" data-act="paste"><b>Paste copied rows</b><span>Copy a table from net banking and paste it</span></button><button class="mi" data-act="sample"><b>Load sample data</b><span>See how Kharcha works with example spends</span></button></div></details>
+    <button class="btn pri" data-act="imp" title="Import a statement (I)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span class="hide-s">Import statement</span><span class="show-s">Import</span></button>
+    <button class="acctb" data-act="account" id="acctBtn" title="Your account, plan and security"><span class="av" id="avatar">?</span><span class="at"><b id="pill">Account</b><small><i id="sync" class="sync" data-s=""></i>Encrypted</small></span></button>
   </div>
 </header>
 
@@ -115,6 +117,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:point
   <div class="chips" id="chips"></div>
 </section>
 </div>
+<div class="trialbar" id="trialBar" hidden><span id="trialTxt"></span><button class="btn sm pri" data-act="account">See plans</button></div>
 
 <style>
 main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 80px}
@@ -197,13 +200,22 @@ main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 80px}
 <section class="view" id="v-overview">
   <div id="ovEmpty" hidden>
     <div class="drop">
-      <h2>Drop a statement to see where your money goes</h2>
-      <p>CSV, Excel or PDF from any bank or credit card. Kharcha finds the transactions, sorts them into categories and learns from every correction you make. Files are read in your browser; only the transactions are saved to your account.</p>
-      <div class="row"><button class="btn pri" data-act="imp">Choose a statement</button><button class="btn" data-act="paste">Paste copied rows</button><button class="btn ghost" data-act="sample">Try with sample data</button></div>
-      <div class="fmts"><span>.csv</span><span>.xlsx / .xls</span><span>.pdf (password-protected too)</span><span>Copied net-banking tables</span></div>
+      <div class="dropic" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="14" y="8" width="36" height="46" rx="7" fill="var(--sf2)"/><path d="M22 22h20M22 30h20M22 38h12" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="12" fill="var(--acc)"/><path d="M46 52V40M41 45l5-5 5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>Drop your bank statement here</h2>
+      <p>Or click the button. Kharcha reads it in your browser, sorts every spend into categories and shows you where your money went.</p>
+      <div class="row"><button class="btn pri big" data-act="imp">Choose a statement file</button></div>
+      <div class="fmts"><span>PDF (password-protected is fine)</span><span>Excel</span><span>CSV</span><span>Any Indian bank or card</span></div>
+      <p class="alt">No statement handy? <button class="link" data-act="sample">Try it with sample data</button> or <button class="link" data-act="paste">paste copied rows</button>.</p>
     </div>
+    <ol class="how">
+      <li><b>Download a statement</b><span>From your bank's app or net banking. Last 3 months is ideal.</span></li>
+      <li><b>Drop it in</b><span>Every spend is sorted automatically. Nothing to type.</span></li>
+      <li><b>Fix anything off</b><span>Change one Swiggy order and Kharcha remembers for all of them.</span></li>
+    </ol>
+    <p class="e2e"><span class="lockic" aria-hidden="true"></span> Your transactions are end-to-end encrypted. Only you can read them — not even the Kharcha team.</p>
   </div>
   <div id="ovMain">
+    <div id="checklist"></div>
     <div id="uncatCall"></div>
     <div class="hero">
       <div><p class="lbl" id="perLbl">Spent</p><h1 id="bigSpend"></h1><p id="bigDelta"></p></div>
@@ -336,6 +348,10 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .dbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
 <section class="view" id="v-manage" hidden><div class="grid" id="mgrid"></div></section>
+<footer class="disc">
+  <p><b>Please note:</b> Kharcha organises the transactions you upload. It is not a bank, payment service, credit bureau or financial adviser, and nothing here is financial, investment, tax or legal advice. Categories, forecasts and insights are generated automatically and can be wrong — always check important figures against your bank's official statement.</p>
+  <p>Your data is end-to-end encrypted with a key only you hold. If you lose both your password and your recovery code, nobody (including us) can recover it. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund">Refunds</a> · <a href="/contact">Contact</a></p>
+</footer>
 </main>
 
 <style>
@@ -366,8 +382,89 @@ dialog::backdrop{background:#0009}
 @keyframes sp{to{rotate:360deg}}
 </style>
 <style>
-.acctb{gap:8px}.sync{font-size:12px;color:var(--mute);font-weight:400}.sync:empty{display:none}
-#pill{font-weight:600}
+/* header: import, add menu, account */
+.acts{display:flex;gap:8px;align-items:center}
+.acts .btn.pri{gap:8px}
+.show-s{display:none}@media(max-width:520px){.hide-s{display:none}.show-s{display:inline}}
+.addm summary.btn{padding:0 14px;background:transparent;border:1px solid var(--line);background-image:none}
+.addm .popb{left:auto;right:0;width:min(320px,calc(100vw - 24px));padding:6px;gap:2px}
+.mi{display:grid;gap:2px;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.mi:hover,.mi:focus-visible{background:var(--sf2)}.mi b{font-weight:600}.mi span{font-size:13px;color:var(--mute)}
+.acctb{display:flex;align-items:center;gap:10px;background:none;border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 4px;min-height:44px;cursor:pointer;color:inherit;font:inherit;transition:border-color .2s,background .2s}
+.acctb:hover{border-color:var(--ink)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.at{display:grid;text-align:left;line-height:1.15}.at b{font-size:14px;font-weight:600;white-space:nowrap}.at small{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:5px}
+.sync{width:7px;height:7px;border-radius:50%;background:var(--pos);display:inline-block;transition:background .3s}
+.sync[data-s="Saving…"]{background:var(--acc);animation:pulse 1s infinite}.sync[data-s="Not saved"]{background:#e03131}
+@keyframes pulse{50%{opacity:.35}}
+@media(max-width:760px){.at{display:none}.acctb{padding:4px}}
+@media(max-width:520px){.top{gap:10px}.acts{gap:6px}.acts .btn{padding:0 12px}.brand{font-size:18px}}
+.trialbar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--acc2);padding:8px 16px;font-size:15px;text-align:center}
+.trialbar .btn{min-height:34px}
+/* motion */
+.btn,.lg,.mi,.ci,.chip,.tabs a{transition:transform .12s ease,background-color .2s,border-color .2s,color .2s,opacity .2s}
+.btn:active,.chip:active,.ci:active{transform:scale(.97)}
+.btn.pri:hover{box-shadow:0 8px 22px -10px var(--acc)}
+.view.anim{animation:viewIn .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+.anim .hero,.anim .scaleW,.anim .grid>*,.anim .bbig,.anim .ihero,.anim .tw,.anim .card{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.anim .scaleW{animation-delay:.06s}.anim .grid>*:nth-child(1){animation-delay:.1s}.anim .grid>*:nth-child(2){animation-delay:.15s}.anim .grid>*:nth-child(3){animation-delay:.2s}.anim .grid>*:nth-child(4){animation-delay:.25s}.anim .grid>*:nth-child(n+5){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.anim .scale .sg{animation:growX .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+.anim .bw i{animation:growY .7s cubic-bezier(.2,.7,.2,1) both;transform-origin:bottom}
+.anim .hb .tr i,.anim .btrack i,.anim .fcr .tr i,.anim .cbar i{animation:growX .8s cubic-bezier(.2,.7,.2,1) .15s both;transform-origin:left}
+.anim .cal i{animation:fadeIn .5s ease both}
+.anim .ptr{animation:fadeIn .4s ease .7s both}
+@keyframes growX{from{transform:scaleX(0)}}@keyframes growY{from{transform:scaleY(0)}}@keyframes fadeIn{from{opacity:0}}
+dialog[open]{animation:dlgIn .26s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:fadeIn .26s ease}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.popb{animation:popIn .18s ease}@keyframes popIn{from{opacity:0;transform:translateY(-4px)}}
+.lg:hover,.hb[data-act]:hover{transform:translateX(2px)}
+/* boot splash */
+.boot{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;place-items:center;transition:opacity .25s}
+.boot.out{opacity:0}.bootc{display:grid;justify-items:center;gap:12px;color:var(--ink)}.bootc p{margin:0;color:var(--mute);font-size:15px}
+.bootc path{transform-origin:center bottom;animation:barUp 1s ease-in-out infinite}.bootc .b2{animation-delay:.1s}.bootc .b3{animation-delay:.2s}.bootc .b4{animation-delay:.3s}
+@keyframes barUp{50%{transform:scaleY(.55)}}
+/* lock + encryption */
+.auth.lock{grid-template-columns:minmax(0,1fr);z-index:46;place-items:center}
+.auth.lock .aform{width:100%}
+.lockbig{width:64px;height:64px;border-radius:18px;background:var(--acc2);display:grid;place-items:center}
+.lockic{display:inline-block;width:16px;height:18px;position:relative;vertical-align:-3px}
+.lockic::before{content:"";position:absolute;left:3px;top:0;width:10px;height:10px;border:2.2px solid currentColor;border-bottom:0;border-radius:6px 6px 0 0}
+.lockic::after{content:"";position:absolute;left:0;bottom:0;width:16px;height:10px;border-radius:3px;background:currentColor}
+.lockbig .lockic{transform:scale(1.6);color:var(--acc)}
+#lockLinks{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.btn.danger-fill{background:#c92a2a;color:#fff}
+.rc{font:600 clamp(18px,4vw,24px)/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center;background:var(--sf2);border:2px dashed var(--line);border-radius:14px;padding:18px 12px;margin:14px 0;word-break:break-all;user-select:all}
+.sec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:16px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--pos) 10%,transparent)}
+.sec .lockic{color:var(--pos)}.sec b{display:block}.sec span{font-size:14px;color:var(--mute)}
+@media(max-width:520px){.sec{grid-template-columns:auto minmax(0,1fr)}.sec .btn{grid-column:1/-1}}
+/* bank password hints */
+.pwhint{display:grid;gap:8px;background:var(--sf2);border-radius:14px;padding:14px}
+.pwr{display:grid;gap:2px}.pwr b{font-size:14px}.pwr span{font-size:14px;color:var(--mute)}
+.pwex code{font:700 15px Geist,system-ui,sans-serif;letter-spacing:.04em;color:var(--ink);background:var(--sf);padding:1px 6px;border-radius:6px}
+/* empty state */
+.drop{transition:border-color .2s,background .2s}.drop:hover{border-color:var(--acc)}
+.dropic{display:grid;place-items:center;margin-bottom:10px}.dropic svg{animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+.btn.big{min-height:52px;padding:0 26px;font-size:17px}
+.drop .alt{margin:16px 0 0;font-size:15px}.drop .alt .link{min-height:0;padding:0}
+.how{list-style:none;counter-reset:h;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how li{counter-increment:h;background:var(--sf);border-radius:16px;padding:16px 16px 16px 56px;position:relative}
+.how li::before{content:counter(h);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.how b{display:block}.how span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.e2e{text-align:center;color:var(--mute);font-size:14px;margin:16px 0 0}.e2e .lockic{color:var(--pos)}
+/* checklist */
+.check{background:var(--sf);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.checkh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.checkh span{color:var(--mute);font-size:14px;margin-right:auto}.checkh .link{min-height:32px}
+.cbar{height:6px;border-radius:3px;background:var(--sf2);margin:10px 0 12px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.citems{display:flex;flex-wrap:wrap;gap:8px}
+.ci{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:none;border-radius:99px;padding:8px 14px;cursor:pointer;color:inherit;font:inherit;font-size:14px;min-height:40px}
+.ci:hover{border-color:var(--acc)}.cdot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.ci.ok{opacity:.6;cursor:default;text-decoration:line-through}.ci.ok .cdot{background:var(--pos);border-color:var(--pos)}
+/* disclaimer */
+.disc{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6}.disc p{margin:0 0 8px;max-width:900px}.disc a{color:inherit}
 .auth{position:fixed;inset:0;z-index:45;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg);overflow:auto}
 .aside{background:var(--acc);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
 .aside .brand{color:#fff}.aside .brand svg rect{fill:#fff}.aside .brand svg path{stroke:var(--acc)}
@@ -396,6 +493,21 @@ dialog::backdrop{background:#0009}
 .badge{position:absolute;top:-11px;right:14px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px}
 .prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;justify-content:space-between;align-items:center}
 </style>
+<div class="boot" id="boot"><div class="bootc"><svg viewBox="0 0 32 32" width="52" height="52" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path class="b1" d="M9 21v-4" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b2" d="M13 21v-7" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b3" d="M17 21v-9" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round"/><path class="b4" d="M21 21V9" stroke="#ff4f00" stroke-width="2.6" stroke-linecap="round"/></svg><p>Opening Kharcha…</p></div></div>
+<div class="auth lock" id="lock" hidden>
+  <div class="aform">
+    <form id="lockF" novalidate>
+      <div class="lockbig" aria-hidden="true"><span class="lockic"></span></div>
+      <h2 id="lockT">Unlock your data</h2>
+      <p id="lockS" class="mute" style="margin:-6px 0 4px"></p>
+      <label id="rcL" hidden>Recovery code<input id="lockRc" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" spellcheck="false"></label>
+      <label>Kharcha password<input id="lockPw" type="password" autocomplete="current-password"></label>
+      <button class="btn pri" id="lockB">Unlock</button>
+      <p id="lockMsg" role="status"></p>
+      <div id="lockLinks"></div>
+    </form>
+  </div>
+</div>
 <div class="auth" id="auth" hidden>
   <div class="aside">
     <a class="brand" href="/" aria-label="Kharcha home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 21h18" stroke-width="2"/><path d="M9 21v-4M13 21v-7M17 21v-9M21 21V9" stroke-width="2.4" stroke-linecap="round"/></svg>Kharcha</a>
@@ -489,7 +601,7 @@ function extract(desc){
 let S={txns:[],cats:[],rules:[],budgets:{},set:{cur:'₹'},sample:false};
 let CM={};const refreshCM=()=>{CM=Object.fromEntries(S.cats.map(c=>[c.id,c]))};
 const defCats=()=>DEF_CATS.map(([id,name,color,kind,ex])=>({id,name,color,kind,ex:!!ex}));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!USER)return;setSync('Saving…');clearTimeout(syncT);syncT=setTimeout(push,1200)}
+/* save() lives in the encryption section below: data is only ever stored encrypted */
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.txns))return j}catch(e){}return null}
 
 function classify(desc,type){
@@ -631,12 +743,14 @@ const catOpts=(sel,auto)=>{const g=k=>S.cats.filter(c=>c.kind===k).map(c=>`<opti
 let SORT={k:'date',d:-1},LIMIT=60;const SEL=new Set();
 let BM=today().slice(0,7);let WI={c:'food',p:25};
 
+let LASTV='';
 function render(){
   refreshCM();
   const v=view();
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
   $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#fbar').hidden=v==='budgets'||v==='manage';
+  $('#fbar').hidden=v==='budgets'||v==='manage'||!S.txns.length;
+  const vw=$('#v-'+v);if(LASTV!==v){LASTV=v;vw.classList.remove('anim');void vw.offsetWidth;vw.classList.add('anim');clearTimeout(vw._t);vw._t=setTimeout(()=>vw.classList.remove('anim'),1100)}
   $('#sampleNote').hidden=!S.sample;
   syncControls();
   const L=filtered();
@@ -675,16 +789,17 @@ function uncatBanner(){const n=S.txns.filter(t=>t.cat==='other').length;return n
 function renderOverview(L){
   const has=S.txns.length>0;$('#ovEmpty').hidden=has;$('#ovMain').hidden=!has;if(!has)return;
   $('#uncatCall').innerHTML=uncatBanner();
+  renderChecklist();
   const{f,t,days}=span(L);
   const spT=L.reduce((s,x)=>s+sp(x),0),inT=L.reduce((s,x)=>s+inc(x),0);
   const moved=L.filter(x=>x.type==='debit'&&isEx(x)).reduce((s,x)=>s+x.amt,0);
   $('#perLbl').textContent='Spent '+periodLabel();
-  $('#bigSpend').textContent=money(spT);
+  countUp($('#bigSpend'),spT);
   let delta=L.length?`${L.length} transactions from ${fmtD(f)} to ${fmtD(t)}`:'No transactions match these filters.';
   if(F.preset!=='all'&&L.length){const pf=ymd(addD(pd(f),-days)),pt=ymd(addD(pd(f),-1));const ps=S.txns.filter(x=>match(x,pf,pt)).reduce((s,x)=>s+sp(x),0);if(ps>0){const c=(spT-ps)/ps*100;delta=`<b class="${c>0?'up':'dn'}">${c>0?'↑':'↓'} ${Math.abs(c).toFixed(0)}%</b> vs the ${days} days before (${money(ps)})`}}
   $('#bigDelta').innerHTML=delta;
   const net=inT-spT;
-  $('#kpis').innerHTML=[['Income',money(inT)],['Net saved',`<span class="${net<0?'up':'dn'}">${money(net)}</span>`],['Savings rate',inT?Math.round(net/inT*100)+'%':'—'],['Daily average',money(spT/days)],['Invested & moved',money(moved)],['Largest spend',(()=>{const b=L.reduce((m,x)=>sp(x)>(m?sp(m):0)?x:m,null);return b?money(sp(b)):'—'})()]].map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#kpis').innerHTML=[['Income',money(inT)],['Net saved',`<em class="${net<0?'up':'dn'}" style="font-style:normal">${money(net)}</em>`],['Savings rate',inT?Math.round(net/inT*100)+'%':'—'],['Daily average',money(spT/days)],['Invested & moved',money(moved)],['Largest spend',(()=>{const b=L.reduce((m,x)=>sp(x)>(m?sp(m):0)?x:m,null);return b?money(sp(b)):'—'})()]].map(([a,b])=>`<div class="k"><span>${a}</span><b>${b}</b></div>`).join('');
   // scale
   const by={};L.forEach(x=>{const v=sp(x);if(v)by[x.cat]=(by[x.cat]||0)+v});
   const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]);
@@ -726,6 +841,18 @@ function renderOverview(L){
   $('#recent').innerHTML=rec.map(x=>`<div class="d">${fmtD(x.date)}</div><div class="m" data-act="edit" data-id="${x.id}"><b>${esc(x.merchant)}</b><small>${esc(CM[x.cat]?.name||'')}</small></div><div class="a ${x.type==='credit'?'cr':''}">${x.type==='credit'?'+':''}${m2(x.amt)}</div>`).join('')||'<p class="mute">No transactions match.</p>';
 }
 
+function countUp(el,to){
+  const from=+el.dataset.v||0;el.dataset.v=to;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(to-from)<1){el.textContent=money(to);return}
+  const t0=performance.now(),d=650;cancelAnimationFrame(el._r);
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=money(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step);
+}
+function renderChecklist(){
+  const box=$('#checklist');if(S.set.hideChecklist||S.sample){box.innerHTML='';return}
+  const items=[['Import a statement',S.txns.length>0,'imp'],['Review uncategorized spends',S.txns.length>0&&!S.txns.some(t=>t.cat==='other'),'uncat'],['Set one monthly budget',Object.values(S.budgets).some(v=>+v>0),'goBud'],['Rate 3 spends: worth it or regret',S.txns.filter(t=>t.feel).length>=3,'goIns']];
+  const done=items.filter(i=>i[1]).length;if(done===items.length){box.innerHTML='';return}
+  box.innerHTML=`<div class="check"><div class="checkh"><b>Get the most out of Kharcha</b><span>${done} of ${items.length} done</span><button class="link" data-act="hideCheck">Hide</button></div><div class="cbar"><i style="width:${done/items.length*100}%"></i></div><div class="citems">${items.map(([t,ok,a])=>`<button class="ci${ok?' ok':''}" ${ok?'disabled':`data-act="${a}"`}><span class="cdot" aria-hidden="true"></span>${esc(t)}</button>`).join('')}</div></div>`;
+}
 function renderTxns(L){
   $('#uncatCall2').innerHTML=uncatBanner();
   const k=SORT.k,dir=SORT.d;
@@ -967,14 +1094,44 @@ async function readFile(f){
 }
 async function pdfOpen(name,buf,pw){
   await lib('pdf');
-  try{const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw}).promise;const lines=[];
+  try{const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw,isEvalSupported:false}).promise;const lines=[];
     for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();const rows=[];
       for(const it of tc.items){if(!it.str||!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,s:it.str,w:it.width||0})}
       rows.sort((a,b)=>b.y-a.y);for(const r of rows){r.items.sort((a,b)=>a.x-b.x);let s='',end=null;for(const i of r.items){s+=(end!==null&&i.x-end>6?'   ':end!==null?' ':'')+i.s;end=i.x+i.w}lines.push(s.trim())}}
     const tx=parseLines(lines);startLines(name,tx);
-  }catch(e){if(e&&e.name==='PasswordException'){IMP={kind:'pw'};openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>This PDF is password-protected</h2><p class="mute">Banks often use part of your name and date of birth, or your customer ID. The password is used only in this page to open the file.</p>${e.code===2?'<p class="up">That password didn\'t work. Try again.</p>':''}<form id="pwf" class="frow"><input type="password" id="pdfpw" autocomplete="off" placeholder="PDF password" aria-label="PDF password" required><button class="btn pri">Unlock</button></form>`);$('#pdfpw').focus();PWBUF={name,buf}}else throw e}
+  }catch(e){if(e&&e.name==='PasswordException'){IMP={kind:'pw'};PWBUF={name,buf,bank:PWBUF&&PWBUF.name===name?PWBUF.bank:guessBank(name)};showPw(e.code===2)}else throw e}
 }
-let PWBUF=null;
+/* Common statement-password rules by bank. Banks change these, so we always say "usually" and point to the bank's email. */
+const BANKS=[
+ ['hdfc','HDFC Bank',[['Savings / current account','Your Customer ID (the number you use to log in to NetBanking)','12345678'],['Credit card','First 4 letters of your name in CAPITALS + last 4 digits of your card (some cards use your birth date DDMM instead)','N4+1234']]],
+ ['icici','ICICI Bank',[['Savings / current account','First 4 letters of your name in small letters + your birth date and month (DDMM)','n4+1503'],['Credit card','First 4 letters of your name in small letters + birth date and month (DDMM)','n4+1503']]],
+ ['sbi','State Bank of India (SBI)',[['Emailed account statement','Last 5 digits of your registered mobile number + date of birth (DDMMYY)','43210150390'],['YONO app statement','Birth date and month (DDMM) + @ + last 4 digits of your mobile number','1503@3210'],['SBI Card (credit card)','Usually date of birth (DDMMYYYY) + last 4 digits of the card, or first 4 letters of your name in CAPITALS + DDMM','150319901234']]],
+ ['axis','Axis Bank',[['Account or credit card','First 4 letters of your name in CAPITALS + birth date and month (DDMM). Some statements use your Customer ID instead of DDMM','N4+1503']]],
+ ['kotak','Kotak Mahindra Bank',[['Account statement','Your CRN (Customer Relationship Number)','123456789']]],
+ ['idfc','IDFC FIRST Bank',[['Account or credit card','Often your date of birth (DDMMYYYY) — check the statement email','15031990']]],
+ ['indusind','IndusInd Bank',[['Account statement','First 4 letters of your name + birth date and month (DDMM)','N4+1503']]],
+ ['federal','Federal Bank',[['Account statement','First 4 letters of your name in CAPITALS + birth date and month (DDMM)','N4+1503']]],
+ ['union','Union Bank of India',[['Account statement','First 4 letters of your name in CAPITALS + birth date and month (DDMM)','N4+1503']]],
+ ['bob','Bank of Baroda',[['Account statement','First 4 letters of your name in small letters + birth date and month (DDMM)','n4+1503'],['Credit card','First 4 letters of your name in CAPITALS + DDMM','N4+1503']]],
+ ['canara','Canara Bank',[['Account statement','Your Customer ID','987654321']]],
+ ['idbi','IDBI Bank',[['Account statement','Your Customer ID','12345678'],['Credit card','First 4 letters of your name in CAPITALS + DDMM','N4+1503']]],
+ ['pnb','Punjab National Bank',[['Account statement','Often your date of birth (DDMMYYYY) — check the statement email','15031990']]],
+ ['other','Another bank or card',[['Most banks','Usually your Customer ID, or the first 4 letters of your name + date of birth. The exact rule is written in the email that came with the statement.','N4+1503']]],
+];
+const BANKRE=[['hdfc',/hdfc/i],['icici',/icici/i],['sbi',/\bsbi|state.?bank|yono|sbicard/i],['axis',/axis/i],['kotak',/kotak|kmbl/i],['idfc',/idfc/i],['indusind',/indus/i],['federal',/federal|fedbank/i],['union',/union/i],['bob',/baroda|\bbob\b/i],['canara',/canara/i],['idbi',/idbi/i],['pnb',/\bpnb|punjab/i]];
+function guessBank(n){for(const[k,re]of BANKRE)if(re.test(n))return k;return''}
+function pwExample(ex){const nm=String(PROF?.name||'Ravi Kumar').replace(/[^A-Za-z]/g,'').slice(0,4)||'RAVI';return ex.replace('N4+',nm.toUpperCase()).replace('n4+',nm.toLowerCase())}
+function pwHint(k){const b=BANKS.find(x=>x[0]===k);if(!b)return'<p class="mute" style="margin:0">Pick your bank to see what the password usually looks like.</p>';return b[2].map(([t,rule,ex])=>`<div class="pwr"><b>${esc(t)}</b><span>${esc(rule)}</span><span class="pwex">Example: <code>${esc(pwExample(ex))}</code></span></div>`).join('')+`<p class="mute" style="font-size:13px;margin:8px 0 0">Examples use ${PROF?.name?'your name':'a sample name'} and 15 March as the birthday. Rules can change, so check the email your bank sent with the statement.</p>`}
+function showPw(wrong){
+  const p=PWBUF;
+  openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>This statement is password-protected</h2><p class="mute" style="margin:0 0 14px">Banks lock statement PDFs. Enter the same password you'd use to open it on your computer. It's used only in your browser to open the file — it is never sent or saved.</p>
+  <form id="pwf"><div class="fg" style="margin:0 0 12px"><label class="w2">Your bank<select id="pwBank" data-ch="pwbank"><option value="">Choose your bank</option>${BANKS.map(([k,n])=>`<option value="${k}"${k===p.bank?' selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="pwhint" id="pwHint">${pwHint(p.bank)}</div>
+  ${wrong?'<p class="up" style="margin:12px 0 0">That password didn\'t work. Check capital letters and try the other format above.</p>':''}
+  <div class="frow" style="margin-top:14px"><input type="password" id="pdfpw" autocomplete="off" placeholder="Statement password" aria-label="Statement password" required><button class="btn pri">Open statement</button></div></form>`);
+  $('#pdfpw').focus();
+}
+let PWBUF=null;  // {name, buf, bank}
 function startRows(name,rows){
   if(!rows||!rows.length){toast(`${name} looks empty`);IMP=null;nextQ();return}
   const hdr=findHeader(rows);const map=guessMap(rows,hdr);
@@ -1046,8 +1203,13 @@ const ACT={
   wipeGo:()=>{snap();S.txns=[];S.sample=false;save();closeDlg();render();toast('All transactions deleted',[U],9000)},
   trySmart:b=>{applySmart(b.dataset.q);location.hash='#transactions'},
   idoit:doImport,undo,
+  hideCheck:()=>{S.set.hideChecklist=true;save();render()},goBud:()=>{location.hash='#budgets'},goIns:()=>{location.hash='#insights'},
   account:()=>openAcct(),
-  signout:async()=>{try{localStorage.removeItem(KEY)}catch(e){}await SBC.auth.signOut();location.href='/'},
+  signout:async()=>{await forgetKey();try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(e){}await SBC.auth.signOut();location.href='/'},
+  lockMode:b=>showLock(b.dataset.m,''),
+  copyRc:b=>copyText(b.dataset.rc,'Recovery code'),
+  newRc:async b=>{if(!DK)return;b.disabled=true;const rc=await newRecovery();if(await push())showRecovery(rc,false);else{b.disabled=false;toast('Could not create a new code. Try again.')}},
+  impMenu:()=>{},
   buy:b=>buy(b.dataset.plan,b),authMode:b=>showAuth(b.dataset.m),
   exportAll:()=>{F={...F0,preset:'all'};ACT.copycsv()},
   cancelSub:()=>openDlg(`<h2>Cancel your subscription?</h2><p class="mute">You keep Pro until the end of the period you've paid for. Your data stays in your account.</p><div class="dfoot"><button class="btn ghost" data-act="account">Keep Pro</button><button class="btn pri" data-act="cancelGo">Cancel subscription</button></div>`),
@@ -1067,12 +1229,13 @@ const CH={
   imap:el=>{IMP.map[el.dataset.f]=+el.value;if(el.dataset.f==='amount'&&+el.value>=0){IMP.map.debit=-1;IMP.map.credit=-1}if((el.dataset.f==='debit'||el.dataset.f==='credit')&&+el.value>=0)IMP.map.amount=-1;renderImp()},
   iord:el=>{IMP.order=el.value;renderImp()},isign:el=>{IMP.sign=el.value;renderImp()},iacct:el=>{IMP.acct=el.value.trim()||'Imported'},irep:el=>{IMP.replace=el.checked;renderImp()},
   ccol:el=>{CM[el.dataset.id].color=el.value;save();render()},cname:el=>{const v=el.value.trim();if(v){CM[el.dataset.id].name=v;save();render()}},cex:el=>{CM[el.dataset.id].ex=el.checked;save();render()},
-  cur:el=>{S.set.cur=el.value;save();render()},wic:el=>{WI.c=el.value;renderWI()}
+  cur:el=>{S.set.cur=el.value;save();render()},
+  pwbank:el=>{if(PWBUF)PWBUF.bank=el.value;$('#pwHint').innerHTML=pwHint(el.value)},wic:el=>{WI.c=el.value;renderWI()}
 };
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');
   for(const p of $$('details.pop[open]'))if(!p.contains(e.target))p.open=false;
-  if(b&&ACT[b.dataset.act]){if(b.tagName==='A')return;e.preventDefault();ACT[b.dataset.act](b,e)}
+  if(b&&ACT[b.dataset.act]){if(b.tagName==='A')return;e.preventDefault();const m=b.closest('details.pop');if(m&&b.classList.contains('mi'))m.open=false;ACT[b.dataset.act](b,e)}
 });
 document.addEventListener('change',e=>{const k=e.target.dataset?.ch;if(k&&CH[k])CH[k](e.target,e)});
 let qT;
@@ -1086,12 +1249,13 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const id=e.target.id;
   if(id==='ef')saveEdit(e.target);
   else if(id==='authF')authSubmit();
-  else if(id==='delF'){if($('#delIn').value.trim()!=='DELETE'){toast('Type DELETE in capitals to confirm');return}api('/api/account',{confirm:'DELETE'}).then(async j=>{if(!j.ok){toast(j.error||'Could not delete');return}try{localStorage.removeItem(KEY)}catch(e){}await SBC.auth.signOut();location.href='/'})}
+  else if(id==='lockF')lockSubmit();
+  else if(id==='delF'){if($('#delIn').value.trim()!=='DELETE'){toast('Type DELETE in capitals to confirm');return}api('/api/account',{confirm:'DELETE'}).then(async j=>{if(!j.ok){toast(j.error||'Could not delete');return}await forgetKey();try{localStorage.removeItem(KEY)}catch(e){}await SBC.auth.signOut();location.href='/'})}
   else if(id==='newCat'){const n=$('#ncName').value.trim();if(!n)return;const cid='c'+uid();const pal=['#e8590c','#1098ad','#7048e8','#d9480f','#37b24d','#f76707','#9c36b5','#1c7ed6'];S.cats.splice($('#ncKind').value==='inc'?S.cats.length:S.cats.findIndex(c=>c.id==='other'),0,{id:cid,name:n,color:pal[S.cats.length%pal.length],kind:$('#ncKind').value,ex:false,custom:true});save();render();toast(`Added ${n}`)}
   else if(id==='newRule'){const k=$('#nrKw').value.trim().toLowerCase(),c=$('#nrCat').value;if(!k)return;snap();addRule(k,c);let n=0;S.txns.forEach(t=>{if((t.desc+' '+t.merchant).toLowerCase().includes(k)&&(CM[c].kind==='inc')===(t.type==='credit')){t.cat=c;t.man=true;n++}});save();render();toast(`Rule added. ${n} existing transaction${n===1?'':'s'} updated.`,[U])}
   else if(id==='pastef'){const txt=$('#pasteTa').value;if(!txt.trim())return;closeDlg();const tab=(txt.match(/\t/g)||[]).length>txt.split('\n').length;const rows=parseCSV(txt,tab?'\t':undefined);const lt=parseLines(txt.split(/\r?\n/));if(!tab&&lt.length>=3&&findHeader(rows)<0)startLines('Pasted rows',lt);else startRows('Pasted rows',rows)}
   else if(id==='restf'){try{const j=JSON.parse($('#restTa').value);if(!Array.isArray(j.txns))throw 0;snap();Object.assign(S,{cats:defCats(),rules:[],budgets:{},set:{cur:'₹'}},j);save();closeDlg();render();toast(`Restored ${S.txns.length} transactions`,[U])}catch(err){toast("That doesn't look like a Kharcha backup")}}
-  else if(id==='pwf'){const pw=$('#pdfpw').value;const p=PWBUF;IMP=null;closeDlg();IMP={kind:'pw'};pdfOpen(p.name,p.buf,pw).catch(er=>{IMP=null;toast('Could not open the PDF: '+(er.message||er))})}
+  else if(id==='pwf'){const pw=$('#pdfpw').value;const p=PWBUF;IMP=null;closeDlg();IMP={kind:'pw'};PWBUF=p;pdfOpen(p.name,p.buf,pw).catch(er=>{IMP=null;toast('Could not open the PDF: '+(er.message||er))})}
 });
 $('#file').addEventListener('change',e=>{handleFiles([...e.target.files]);e.target.value=''});
 let dc=0;
@@ -1099,7 +1263,7 @@ addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('F
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drag').hidden=true}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drag').hidden=true;if(e.dataTransfer?.files?.length)handleFiles([...e.dataTransfer.files])});
-addEventListener('keydown',e=>{const tag=e.target.tagName;const typing=/INPUT|TEXTAREA|SELECT/.test(tag)||D.open||!$('#auth').hidden||!$('#pay').hidden;
+addEventListener('keydown',e=>{const tag=e.target.tagName;const typing=/INPUT|TEXTAREA|SELECT/.test(tag)||D.open||!$('#auth').hidden||!$('#pay').hidden||!$('#lock').hidden;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo();return}
   if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='/'){e.preventDefault();if(['budgets','manage'].includes(view()))location.hash='#transactions';$('#q').focus()}
@@ -1107,25 +1271,111 @@ addEventListener('keydown',e=>{const tag=e.target.tagName;const typing=/INPUT|TE
 addEventListener('hashchange',()=>{LIMIT=60;SEL.clear();render();scrollTo(0,0)});
 
 /* ---------- accounts, trial & billing ---------- */
-let SBC=null,CFG=null,USER=null,PROF=null,syncT=null,AMODE='signup',starting=false;
-const setSync=t=>{$('#sync').textContent=t};
+let SBC=null,CFG=null,USER=null,PROF=null,syncT=null,AMODE='signup',starting=false,PW=null,ROW=null,LOCKMSG='',LMODE='unlock';
+const setSync=t=>{const d=$('#sync');d.dataset.s=t;d.title=t==='Saved'?'All changes saved and encrypted':t==='Saving…'?'Saving…':t};
 const nowMs=()=>Date.now();
 const dShort=iso=>iso?fmtD(ymd(new Date(iso))):'—';
 function paidLive(p=PROF){return!!p&&['active','authenticated'].includes(p.sub_status)&&(!p.current_period_end||Date.parse(p.current_period_end)>nowMs())}
 function hasAccess(p=PROF){return!!p&&(p.is_admin||Date.parse(p.trial_ends_at)>nowMs()||(!!p.comp_until&&Date.parse(p.comp_until)>nowMs())||paidLive(p))}
-function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return p.sub_status==='authenticated'?'Pro':'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=Math.ceil((Date.parse(p.trial_ends_at)-nowMs())/864e5);return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
-async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};$('#pill').textContent=planStatus()}
+const trialDays=()=>PROF?Math.ceil((Date.parse(PROF.trial_ends_at)-nowMs())/864e5):0;
+function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=trialDays();return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
+function paintAcct(){$('#pill').textContent=planStatus();const n=(PROF?.name||USER?.email||'?').trim();$('#avatar').textContent=n[0]?.toUpperCase()||'?'}
+async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};paintAcct()}
 function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
-function gate(){const ok=hasAccess();$('#pay').hidden=ok||!USER;if(!ok&&USER)$('#plans').innerHTML=plansHTML()}
-async function api(path,body){const{data}=await SBC.auth.getSession();const tok=data.session?.access_token||'';let r;try{r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})})}catch(e){return{ok:false,error:'Network error. Check your connection.'}}let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,...j}}
-async function push(){
-  if(!USER)return;
-  if(!hasAccess()){setSync('Not saved');gate();return}
-  const at=new Date().toISOString();
-  const{error}=await SBC.from('user_data').upsert({user_id:USER.id,data:S,updated_at:at});
-  if(error){setSync('Not saved');if(error.code==='42501'){await loadProfile();gate()}else toast('Could not save to your account: '+error.message,[{label:'Retry',fn:push}]);return}
-  setSync('Saved');
+function gate(){
+  const ok=hasAccess();$('#pay').hidden=ok||!USER||!$('#lock').hidden;if(!ok&&USER)$('#plans').innerHTML=plansHTML();
+  const d=trialDays(),p=PROF;const show=USER&&p&&!p.is_admin&&!paidLive(p)&&!(p.comp_until&&Date.parse(p.comp_until)>nowMs())&&d>0&&d<=3;
+  $('#trialBar').hidden=!show;if(show)$('#trialTxt').textContent=`Your free trial ends in ${d} day${d>1?'s':''}. Keep everything you've set up for ₹${CFG?.prices?.monthly||49} a month.`;
 }
+async function api(path,body){const{data}=await SBC.auth.getSession();const tok=data.session?.access_token||'';let r;try{r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})})}catch(e){return{ok:false,error:'Network error. Check your connection.'}}let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,...j}}
+
+/* ---------- end-to-end encryption: only the user's password or recovery code can read their data ---------- */
+const TE=new TextEncoder(),TD=new TextDecoder();
+const toB64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const PW_ITER=310000,RC_ITER=150000;
+let DK=null,KM=null;
+async function kdf(secret,salt,iter){const base=await crypto.subtle.importKey('raw',TE.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])}
+async function wrapWith(secret,salt,iter){const wk=await kdf(secret,fromB64(salt),iter);const iv=rnd(12);return{iv:toB64(iv),ct:toB64(await crypto.subtle.wrapKey('raw',DK,wk,{name:'AES-GCM',iv}))}}
+async function unwrapWith(secret,salt,iter,w){const wk=await kdf(secret,fromB64(salt),iter);return crypto.subtle.unwrapKey('raw',fromB64(w.ct),wk,{name:'AES-GCM',iv:fromB64(w.iv)},{name:'AES-GCM'},true,['encrypt','decrypt'])}
+const cleanRC=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function newRC(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of rnd(20))s+=A[x%32];return s.match(/.{4}/g).join('-')}
+async function newKeys(pw){DK=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);const rc=newRC();KM={v:1,salt:toB64(rnd(16)),rs:toB64(rnd(16))};KM.wp=await wrapWith(pw,KM.salt,PW_ITER);KM.wr=await wrapWith(cleanRC(rc),KM.rs,RC_ITER);return rc}
+async function rewrapPassword(pw){KM.salt=toB64(rnd(16));KM.wp=await wrapWith(pw,KM.salt,PW_ITER)}
+async function newRecovery(){const rc=newRC();KM.rs=toB64(rnd(16));KM.wr=await wrapWith(cleanRC(rc),KM.rs,RC_ITER);return rc}
+async function sealState(){const iv=rnd(12);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},DK,TE.encode(JSON.stringify(S)));return{...KM,iv:toB64(iv),ct:toB64(ct)}}
+async function openDoc(d){return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(d.iv)},DK,fromB64(d.ct))))}
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('kharcha',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction('keys',mode);const q=fn(tx.objectStore('keys'));tx.oncomplete=()=>ok(q?.result);tx.onerror=()=>no(tx.error)})}
+const keepKey=()=>idbDo('readwrite',s=>s.put(DK,USER.id)).catch(()=>{});
+const deviceKey=()=>idbDo('readonly',s=>s.get(USER.id)).catch(()=>null);
+const forgetKey=()=>USER?idbDo('readwrite',s=>s.delete(USER.id)).catch(()=>{}):Promise.resolve();
+function norm(st){const s=Object.assign({txns:[],cats:defCats(),rules:[],budgets:{},set:{cur:'₹'},sample:false},st||{});for(const c of defCats())if(!s.cats.some(x=>x.id===c.id))s.cats.push(c);return s}
+
+function save(){if(!USER||!DK)return;setSync('Saving…');clearTimeout(syncT);syncT=setTimeout(push,1000)}
+async function push(){
+  if(!USER||!DK)return false;
+  if(!hasAccess()){setSync('Not saved');gate();return false}
+  const doc=await sealState();
+  const{error}=await SBC.from('user_data').upsert({user_id:USER.id,data:doc,updated_at:new Date().toISOString()});
+  if(error){setSync('Not saved');if(error.code==='42501'){await loadProfile();gate()}else toast('Could not save to your account: '+error.message,[{label:'Retry',fn:push}]);return false}
+  ROW=doc;setSync('Saved');return true;
+}
+async function openData(pw){
+  const d=ROW;
+  if(d&&d.ct){
+    KM={v:d.v,salt:d.salt,wp:d.wp,rs:d.rs,wr:d.wr};
+    const dk=await deviceKey();
+    if(dk){try{DK=dk;S=norm(await openDoc(d));return true}catch(e){DK=null}}
+    if(pw){try{DK=await unwrapWith(pw,KM.salt,PW_ITER,KM.wp);S=norm(await openDoc(d));await keepKey();return true}catch(e){DK=null;LOCKMSG="That password doesn't open your data. If you changed your password recently, use your recovery code instead."}}
+    return false;
+  }
+  if(!pw)return false;
+  const rc=await newKeys(pw);S=norm(d&&Array.isArray(d.txns)?d:null);
+  if(!(await push())){DK=null;KM=null;return false}
+  await keepKey();setTimeout(()=>showRecovery(rc,true),400);return true;
+}
+function opened(){
+  LOCKMSG='';$('#lock').hidden=true;refreshCM();
+  {const[f,to]=range();if(S.txns.length&&!S.txns.some(t=>t.date>=f&&t.date<=to))F.preset='all'}
+  render();gate();setSync('Saved');SBC.rpc('touch').then(()=>{},()=>{});
+}
+
+/* lock screen: unlock / set up / recover / start fresh */
+function showLock(mode,msg){
+  LMODE=mode;const L=$('#lock');L.hidden=false;$('#pay').hidden=true;
+  const T={unlock:['Unlock your data','Your transactions are end-to-end encrypted. Enter your Kharcha password to open them on this device.','Unlock'],setup:['Turn on encryption','Enter your Kharcha password once. We use it to lock your data so that only you can read it — not even our team.','Protect my data'],recover:['Use your recovery code','Enter the recovery code you saved when you joined, and your current Kharcha password.','Unlock with recovery code'],fresh:['Start fresh?','This permanently deletes your saved transactions, because without your recovery code nobody can open them. Enter your password to confirm.','Delete and start fresh']}[mode];
+  $('#lockT').textContent=T[0];$('#lockS').textContent=T[1];$('#lockB').textContent=T[2];$('#lockB').className='btn '+(mode==='fresh'?'danger-fill':'pri');
+  $('#rcL').hidden=mode!=='recover';$('#lockMsg').textContent=msg||LOCKMSG||'';$('#lockMsg').className=msg||LOCKMSG?'up':'';
+  $('#lockLinks').innerHTML=mode==='unlock'?'<button type="button" class="link" data-act="lockMode" data-m="recover">Use my recovery code</button><button type="button" class="link" data-act="signout">Sign out</button>':mode==='recover'?'<button type="button" class="link" data-act="lockMode" data-m="unlock">Back</button><button type="button" class="link" data-act="lockMode" data-m="fresh">I lost my recovery code</button>':mode==='fresh'?'<button type="button" class="link" data-act="lockMode" data-m="recover">Back</button>':'<button type="button" class="link" data-act="signout">Sign out</button>';
+  $('#lockPw').value='';setTimeout(()=>(mode==='recover'?$('#lockRc'):$('#lockPw')).focus(),60);
+}
+async function lockSubmit(){
+  const pw=$('#lockPw').value,b=$('#lockB'),msg=$('#lockMsg');const bad=t=>{msg.className='up';msg.textContent=t};
+  if(pw.length<8)return bad('Enter your Kharcha password (at least 8 characters).');
+  b.disabled=true;msg.className='';msg.innerHTML='<span class="spin"></span> Checking…';
+  try{
+    const r=await SBC.auth.signInWithPassword({email:USER.email,password:pw});if(r.error)return bad('That password is not right. Try again, or use "Forgot password" on the sign-in screen.');
+    if(LMODE==='recover'){
+      try{DK=await unwrapWith(cleanRC($('#lockRc').value),KM.rs,RC_ITER,KM.wr);S=norm(await openDoc(ROW))}catch(e){DK=null;return bad('That recovery code does not match. Check it and try again.')}
+      await rewrapPassword(pw);await push();await keepKey();opened();toast('Unlocked. Your password now opens your data again.');return;
+    }
+    if(LMODE==='fresh'){ROW=null;const rc=await newKeys(pw);S=norm(null);if(!(await push()))return bad('Could not reset. Please try again.');await keepKey();opened();showRecovery(rc,true);return}
+    LOCKMSG='';if(await openData(pw))opened();else showLock(ROW&&ROW.ct?'unlock':'setup');
+  }finally{b.disabled=false}
+}
+function showRecovery(rc,first){
+  openDlg(`<h2>${first?'Save your recovery code':'Your new recovery code'}</h2><p class="mute" style="margin:0 0 6px">Your data is end-to-end encrypted. If you ever forget your password, this code is the <b>only</b> way to get your data back. We can't see it or reset it for you.</p>
+  <div class="rc" id="rcBox">${esc(rc)}</div>
+  <div class="dbtn" style="justify-content:center;margin:0 0 12px"><button class="btn" data-act="copyRc" data-rc="${esc(rc)}">Copy code</button></div>
+  <p class="mute" style="font-size:14px;margin:0 0 12px">Write it down or keep it in a password manager. Don't share it with anyone — Kharcha will never ask for it.</p>
+  <label class="ck" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="rcOk"> I've saved my recovery code somewhere safe</label>
+  <div class="dfoot" style="margin-top:14px"><button class="btn pri" id="rcDone" data-act="close" disabled>Done</button></div>`);
+  $('#rcOk').addEventListener('change',e=>{$('#rcDone').disabled=!e.target.checked});
+}
+
+/* ---------- payment ---------- */
 let paying=false;
 async function buy(plan,b){
   if(paying)return;
@@ -1149,16 +1399,17 @@ async function buy(plan,b){
 function openAcct(){
   const p=PROF||{};const pl=paidLive(p);const inTrial=Date.parse(p.trial_ends_at)>nowMs();let st;
   if(pl&&!p.sub_id)st=`${p.plan==='yearly'?'Yearly':'Monthly'} plan · Pro until ${dShort(p.current_period_end)}. Buy again any time to add more time.`;
-  else if(pl)st=p.sub_status==='authenticated'?`${p.plan==='yearly'?'Yearly':'Monthly'} plan. Your first charge is on ${dShort(p.trial_ends_at)}, when the trial ends.`:`${p.plan==='yearly'?'Yearly':'Monthly'} plan · ${p.cancel_at_period_end?'cancelled, Pro until':'renews on'} ${dShort(p.current_period_end)}.`;
+  else if(pl)st=`${p.plan==='yearly'?'Yearly':'Monthly'} plan · ${p.cancel_at_period_end?'cancelled, Pro until':'renews on'} ${dShort(p.current_period_end)}.`;
   else if(p.comp_until&&Date.parse(p.comp_until)>nowMs())st=`Free access until ${dShort(p.comp_until)}.`;
-  else{const d=Math.ceil((Date.parse(p.trial_ends_at)-nowMs())/864e5);st=d>0?`Free trial ends on ${dShort(p.trial_ends_at)}.`:'Your free trial has ended.'}
+  else st=inTrial?`Free trial ends on ${dShort(p.trial_ends_at)}.`:'Your free trial has ended.';
   openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Your account</h2><p class="mute" style="margin:0">${esc(p.name?p.name+' · ':'')}${esc(USER?.email)}</p>
   <div class="isum"><div><b style="font-size:20px">${esc(planStatus())}</b><span>${esc(st)}</span></div></div>
-  ${pl&&p.sub_id?'':`<h3 style="margin:18px 0 12px">${pl?'Add more time':'Upgrade to Pro'}</h3><div class="plans">${plansHTML()}</div><p class="mute" style="font-size:14px;margin:12px 0 0">${inTrial?"Paying now adds the time after your trial. ":''}UPI, cards and net banking via Razorpay. Nothing renews automatically.</p>`}
+  ${pl&&p.sub_id?'':`<h3 style="margin:18px 0 12px">${pl?'Add more time':'Upgrade to Pro'}</h3><div class="plans">${plansHTML()}</div><p class="mute" style="font-size:14px;margin:12px 0 0">${inTrial?'Paying now adds the time after your trial. ':''}UPI, cards and net banking via Razorpay. Nothing renews automatically.</p>`}
+  <div class="sec"><span class="lockic" aria-hidden="true"></span><div><b>End-to-end encrypted</b><span>Your transactions are locked with a key only you hold. Not even the Kharcha team can read them.</span></div><button class="btn sm" data-act="newRc">New recovery code</button></div>
   <div class="dfoot" style="margin-top:16px">${p.is_admin?'<a class="btn ghost sp" href="/admin">Admin panel</a>':''}${pl&&p.sub_id&&!p.cancel_at_period_end?'<button class="btn ghost" data-act="cancelSub">Cancel subscription</button>':''}<button class="btn ghost danger" data-act="delacct">Delete account</button><button class="btn" data-act="signout">Sign out</button></div>`);
 }
 function showAuth(m){
-  AMODE=m||AMODE;$('#auth').hidden=false;
+  AMODE=m||AMODE;$('#auth').hidden=false;hideBoot();
   const T={signup:['Start your free trial','7 days free. No card needed.','Create account'],login:['Welcome back','Sign in to your Kharcha account.','Sign in'],forgot:['Reset your password',"We'll email you a link to set a new one.",'Send reset link'],reset:['Set a new password','At least 8 characters.','Save password']}[AMODE];
   $('#authT').textContent=T[0];$('#authS').textContent=T[1];$('#authB').textContent=T[2];
   $('#nameL').hidden=AMODE!=='signup';$('#emailL').hidden=AMODE==='reset';$('#pwL').hidden=AMODE==='forgot';
@@ -1172,33 +1423,40 @@ async function authSubmit(){
   const bad=t=>{msg.className='up';msg.textContent=t};
   if(AMODE!=='reset'&&!/^\S+@\S+\.\S+$/.test(em))return bad('Enter a valid email address.');
   if(AMODE!=='forgot'&&pw.length<8)return bad('Password must be at least 8 characters.');
-  b.disabled=true;msg.className='';msg.textContent='Please wait…';
+  b.disabled=true;msg.className='';msg.innerHTML='<span class="spin"></span> Please wait…';
   try{let r;
-    if(AMODE==='signup'){r=await SBC.auth.signUp({email:em,password:pw,options:{data:{name:nm},emailRedirectTo:location.origin+'/app'}});if(r.error)throw r.error;if(!r.data.session){msg.textContent=`Almost done. Open the confirmation link we sent to ${em}, then sign in.`;return}}
-    else if(AMODE==='login'){r=await SBC.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error}
+    if(AMODE==='signup'){PW=pw;r=await SBC.auth.signUp({email:em,password:pw,options:{data:{name:nm},emailRedirectTo:location.origin+'/app'}});if(r.error)throw r.error;if(!r.data.session){PW=null;msg.textContent=`Almost done. Open the confirmation link we sent to ${em}, then sign in.`;return}}
+    else if(AMODE==='login'){PW=pw;r=await SBC.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error}
     else if(AMODE==='forgot'){r=await SBC.auth.resetPasswordForEmail(em,{redirectTo:location.origin+'/app'});if(r.error)throw r.error;msg.textContent='If that email has an account, a reset link is on its way.';return}
-    else{r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;$('#auth').hidden=true;toast('Password updated');const s=(await SBC.auth.getSession()).data.session;if(s)start(s.user);return}
+    else{
+      r=await SBC.auth.updateUser({password:pw});if(r.error)throw r.error;$('#auth').hidden=true;
+      if(DK&&KM){await rewrapPassword(pw);await push();toast('Password updated. Your data stays unlocked.')}
+      else{PW=pw;toast('Password updated');const s=(await SBC.auth.getSession()).data.session;if(s){if(USER){LOCKMSG='';if(await openData(pw))opened();else showLock('unlock')}else start(s.user)}}
+      return;
+    }
     msg.textContent='';
-  }catch(e){bad(e.message||'Something went wrong. Try again.')}finally{b.disabled=false}
+  }catch(e){PW=null;bad(e.message||'Something went wrong. Try again.')}finally{b.disabled=false}
 }
 async function start(u){
   if(starting||(USER&&USER.id===u.id))return;starting=true;
   try{
-    USER=u;KEY='kharcha.v1.'+u.id;if(AMODE!=='reset')$('#auth').hidden=true;
+    USER=u;if(AMODE!=='reset')$('#auth').hidden=true;
+    try{localStorage.removeItem('kharcha.v1.'+u.id);localStorage.removeItem('kharcha.v1')}catch(e){}  // remove old unencrypted copies
     await loadProfile();
     const{data,error}=await SBC.from('user_data').select('data,updated_at').eq('user_id',u.id).maybeSingle();
-    const st=data?.data&&Array.isArray(data.data.txns)?data.data:load();
-    S=Object.assign({txns:[],cats:defCats(),rules:[],budgets:{},set:{cur:'₹'},sample:false},st||{});
-    for(const c of defCats())if(!S.cats.some(x=>x.id===c.id))S.cats.push(c);
-    refreshCM();{const[f,to]=range();if(S.txns.length&&!S.txns.some(t=>t.date>=f&&t.date<=to))F.preset='all'}
-    render();gate();setSync(data?'Saved':'');
-    SBC.rpc('touch').then(()=>{},()=>{});
-    if(!data&&!error&&st&&st.txns.length&&hasAccess())push();
-  }finally{starting=false}
+    if(error)throw error;
+    ROW=data?.data&&(data.data.ct||Array.isArray(data.data.txns))?data.data:null;
+    const ok=await openData(PW);PW=null;
+    if(ok)opened();else showLock(ROW&&ROW.ct?'unlock':'setup');
+  }catch(e){toast('Could not load your account: '+(e.message||e),[{label:'Retry',fn:()=>location.reload()}],15000)}
+  finally{starting=false;hideBoot()}
 }
+const hideBoot=()=>{const b=$('#boot');if(b&&!b.hidden){b.classList.add('out');setTimeout(()=>b.hidden=true,260)}};
 async function boot(){
-  try{const r=await fetch('/api/config');if(!r.ok)throw 0;CFG=await r.json()}
-  catch(e){document.body.insertAdjacentHTML('afterbegin','<div class="note" style="margin:16px">Kharcha could not reach its server. Check your connection and reload the page.</div>');return}
+  try{let c=null;try{c=JSON.parse(sessionStorage.getItem('kh.cfg')||'null')}catch(e){}
+    if(!c){const r=await fetch('/api/config');if(!r.ok)throw 0;c=await r.json();try{sessionStorage.setItem('kh.cfg',JSON.stringify(c))}catch(e){}}
+    CFG=c}
+  catch(e){hideBoot();document.body.insertAdjacentHTML('afterbegin','<div class="note" style="margin:16px">Kharcha could not reach its server. Check your connection and reload the page.</div>');return}
   SBC=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   SBC.auth.onAuthStateChange((ev,ses)=>{
     if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>showAuth('reset'));return}
@@ -1211,7 +1469,7 @@ async function boot(){
   setInterval(()=>{if(USER)loadProfile().then(gate)},10*60*1000);
 }
 S.cats=defCats();refreshCM();
-boot();
+document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
 }
 </script>
 </body>
