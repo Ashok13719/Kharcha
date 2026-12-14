@@ -45,11 +45,20 @@ export default route(async (req, res) => {
   // Refund of a one-time payment: mark it refunded and end the Pro time it paid for.
   const refund = evt.payload?.refund?.entity;
   if (refund && (evt.event === 'refund.processed' || evt.event === 'refund.created')) {
-    const rows = await sb(`/rest/v1/payments?razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}&select=user_id,status`);
-    if (rows[0]) {
+    const rows = await sb(`/rest/v1/payments?razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}&select=*`);
+    const row = rows[0];
+    if (row) {
       await sb(`/rest/v1/payments?razorpay_payment_id=eq.${encodeURIComponent(refund.payment_id)}`, { method: 'PATCH', body: { status: 'refunded' } });
-      if (rows[0].user_id && rows[0].status !== 'refunded') {
-        await patchProfile(rows[0].user_id, { sub_status: 'refunded', current_period_end: new Date().toISOString() });
+      if (row.user_id && row.status !== 'refunded') {
+        const now = new Date().toISOString();
+        if (row.plan === 'taxpro') await patchProfile(row.user_id, { tax_pro_until: now });
+        else if (row.plan === 'ca_monthly') await patchProfile(row.user_id, { ca_until: now, comp_until: null });
+        else {
+          await patchProfile(row.user_id, { sub_status: 'refunded', current_period_end: now });
+          if (String(row.plan || '').startsWith('family')) {
+            try { await sb(`/rest/v1/profiles?family_owner=eq.${encodeURIComponent(row.user_id)}`, { method: 'PATCH', body: { comp_until: now } }); } catch (e) { console.error(e); }
+          }
+        }
       }
     }
   }

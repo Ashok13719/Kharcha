@@ -1,0 +1,22 @@
+{
+  "name": "Kharcha — expense tracker",
+  "short_name": "Kharcha",
+  "description": "Upload a bank statement and see where your money went. Bills, savings, tax and budgets, end-to-end encrypted.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#141517",
+  "theme_color": "#ff4f00",
+  "lang": "en-IN",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Import a statement", "url": "/app#overview" },
+    { "name": "Bills", "url": "/app#bills" },
+    { "name": "Tax", "url": "/app#tax" }
+  ]
+}

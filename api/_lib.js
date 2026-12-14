@@ -109,7 +109,42 @@ export function subToProfile(s) {
 export const prices = () => ({
   monthly: Number(env('PRICE_MONTHLY', '49')),
   yearly: Number(env('PRICE_YEARLY', '399')),
+  family_monthly: Number(env('PRICE_FAMILY_MONTHLY', '99')),
+  family_yearly: Number(env('PRICE_FAMILY_YEARLY', '799')),
+  lifetime: Number(env('PRICE_LIFETIME', '999')),
+  taxpro: Number(env('PRICE_TAXPRO', '199')),
+  ca_monthly: Number(env('PRICE_CA_MONTHLY', '499')),
 });
+
+// What each plan unlocks. Amounts always come from prices() on the server, never from the browser.
+export const PLANS = {
+  monthly: { days: 30, name: 'Kharcha Pro, 1 month' },
+  yearly: { days: 365, name: 'Kharcha Pro, 1 year', taxpro: true },
+  family_monthly: { days: 30, family: true, name: 'Kharcha Family, 1 month' },
+  family_yearly: { days: 365, family: true, taxpro: true, name: 'Kharcha Family, 1 year' },
+  lifetime: { lifetime: true, taxpro: true, name: 'Kharcha Pro for life' },
+  taxpro: { addon: true, name: 'Tax Pro for 1 year' },
+  ca_monthly: { days: 30, ca: true, name: 'Kharcha for CAs, 1 month' },
+};
+export const LIFETIME_CAP = () => Number(env('LIFETIME_CAP', '500'));
+export const FAMILY_MAX = 3;            // members besides the owner
+export const LIFETIME_END = '2099-12-31T00:00:00.000Z';
+export const later = (from, days) => new Date(Math.max(Date.now(), from ? new Date(from).getTime() : 0) + days * 864e5).toISOString();
+export const live = d => !!d && new Date(d).getTime() > Date.now();
+export const paidLive = p => !!p && ['active', 'authenticated'].includes(p.sub_status) && (!p.current_period_end || live(p.current_period_end));
+
+// How many Lifetime deals are left. Returns null if it can't be counted.
+export async function lifetimeLeft() {
+  try {
+    const rows = await sb('/rest/v1/payments?plan=eq.lifetime&status=eq.captured&select=id&limit=5000');
+    return Math.max(0, LIFETIME_CAP() - rows.length);
+  } catch (e) { return null; }
+}
+
+// Short codes people can type: no 0/O or 1/I.
+export const code = (n = 6) => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const b = crypto.randomBytes(n); for (const x of b) s += a[x % a.length]; return s; };
+export const cleanEmail = e => String(e || '').trim().toLowerCase();
+export const isEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 200;
 
 export function route(fn, methods = ['POST']) {
   return async (req, res) => {

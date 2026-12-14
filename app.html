@@ -7,6 +7,8 @@
 <meta name="description" content="Your Kharcha expense tracker.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon.svg">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff4f00"><link rel="apple-touch-icon" href="/assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kharcha">
+<script src="/assets/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -61,7 +63,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);cursor:point
     Kharcha<span class="prochip">PRO</span>
   </a>
   <nav class="tabs" aria-label="Sections">
-    <a href="#overview">Overview</a><a href="#transactions">Transactions</a><a href="#budgets">Budgets</a><a href="#bills">Bills<i class="new" data-new="bills">New</i></a><a href="#savings">Savings<i class="new" data-new="savings">New</i></a><a href="#tax">Tax<i class="new" data-new="tax">New</i></a><a href="#insights">Insights</a><a href="#manage">Settings</a>
+    <a href="#overview">Overview</a><a href="#transactions">Transactions</a><a href="#budgets">Budgets</a><a href="#bills">Bills<i class="new" data-new="bills">New</i></a><a href="#savings">Savings<i class="new" data-new="savings">New</i></a><a href="#tax">Tax<i class="new" data-new="tax">New</i></a><a href="#insights">Insights</a><a href="#clients" id="tabClients" hidden>Clients</a><a href="#manage">Settings</a>
   </nav>
   <div class="acts">
     <details class="pop addm" id="addMenu"><summary class="btn ghost" title="Add transactions another way">+<span class="hide-s"> Add</span></summary>
@@ -218,6 +220,7 @@ main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 80px}
   <div id="ovMain">
     <div id="checklist"></div>
     <div id="uncatCall"></div>
+    <div id="growNote"></div>
     <div class="strip" id="ovStrip"></div>
     <div class="hero">
       <div><p class="lbl" id="perLbl">Spent</p><h1 id="bigSpend"></h1><p id="bigDelta"></p></div>
@@ -544,6 +547,116 @@ html.noscroll{overflow:hidden}
 .pdoc.rep .rkt,.pdoc.rep .rfacts div{background:#f3f3f5}.pdoc.rep .rcat .tr,.pdoc.rep .rn{background:#eee}.pdoc.rep *{animation:none!important}
 .pdoc.rep .lbl{color:#555}
 </style>
+<style>
+.tabs{position:relative}
+.tabs .tind{position:absolute;z-index:0;top:0;height:100%;border-radius:10px;background:var(--ink);pointer-events:none;transition:left .42s cubic-bezier(.3,1.25,.5,1),width .42s cubic-bezier(.3,1.25,.5,1);opacity:0}
+.tabs.ind .tind{opacity:1}.tabs.ind a[aria-current=page]{background:transparent}
+.tabs a{position:relative;z-index:1}
+/* ---------- languages ---------- */
+html[data-lang=hi] body,html[data-lang=hi] button,html[data-lang=hi] input,html[data-lang=hi] select{font-family:Geist,"Noto Sans Devanagari",system-ui,sans-serif}
+html[data-lang=ta] body,html[data-lang=ta] button,html[data-lang=ta] input,html[data-lang=ta] select{font-family:Geist,"Noto Sans Tamil",system-ui,sans-serif}
+html[data-lang=te] body,html[data-lang=te] button,html[data-lang=te] input,html[data-lang=te] select{font-family:Geist,"Noto Sans Telugu",system-ui,sans-serif}
+html[data-lang=ta] .tabs a,html[data-lang=te] .tabs a{padding:10px 12px}
+/* ---------- plans ---------- */
+.plans{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)!important}}
+.pmode{grid-column:1/-1;justify-self:center;position:relative;display:inline-grid;grid-template-columns:1fr 1fr;background:var(--sf2);border-radius:14px;padding:4px;margin-bottom:6px;isolation:isolate}
+.pmode button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--mute);padding:9px 22px;min-height:42px;border-radius:11px;cursor:pointer;transition:color .3s;white-space:nowrap}
+.pmode button small{font-weight:500;font-size:12px;opacity:.75;margin-left:4px}
+.pmode button.on{color:var(--ink)}
+.pmk{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--sf);border-radius:11px;box-shadow:0 4px 14px -6px #0005;transition:translate .38s cubic-bezier(.3,1.3,.5,1)}
+.plan{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s;animation:rise .45s cubic-bezier(.2,.7,.2,1) both;background:var(--sf)}
+.plan:nth-of-type(2){animation-delay:.05s}.plan:nth-of-type(3){animation-delay:.1s}
+.plan:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px #0009}
+.plan .btn{margin-top:auto}
+.pinc{list-style:none;padding:0;margin:4px 0 6px;display:grid;gap:5px;font-size:14px}
+.pinc li{display:flex;gap:8px;align-items:center}.pinc li::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--pos) 18%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%232f9e44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.plan.life{border:2px solid #d9a21b;background:linear-gradient(160deg,color-mix(in srgb,#ffd166 14%,var(--sf)),var(--sf) 60%)}
+.badge.gold{background:linear-gradient(90deg,#d9a21b,#f5c542);color:#2b1d00}
+.btn.gold{background:linear-gradient(135deg,#f5c542,#d9a21b);color:#2b1d00;font-weight:600}.btn.gold:hover{filter:brightness(1.05);box-shadow:0 10px 24px -12px #d9a21b}
+.lleft{display:grid;gap:4px}.lbar{height:6px;border-radius:3px;background:var(--sf2);overflow:hidden}.lbar i{display:block;height:100%;background:linear-gradient(90deg,#f5c542,#d9a21b);border-radius:3px;transform-origin:left;animation:growX 1s cubic-bezier(.2,.7,.2,1) .2s both}.lleft small{color:var(--mute);font-size:12px}
+.plan.fnote{background:var(--sf2);border-style:dashed}
+.small{font-size:14px}.link.inl{min-height:0;padding:0;font-size:inherit}
+/* ---------- account dialog ---------- */
+.ahd{display:flex;align-items:center;gap:14px;margin-bottom:14px}.ahd h2{margin:0}.ahd p{margin:2px 0 0}
+.av.big{width:52px;height:52px;font-size:22px}
+.atabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -22px 16px;padding:0 22px;overflow-x:auto;scrollbar-width:none}
+.atabs button{position:relative;border:0;background:none;font:inherit;font-weight:500;color:var(--mute);padding:10px 12px 12px;cursor:pointer;white-space:nowrap;transition:color .2s}
+.atabs button.on{color:var(--ink)}.atabs button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--acc);animation:growX .3s ease both}
+.atabs .dotn{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--neg);margin-left:6px;vertical-align:2px}
+.apane{animation:viewIn .3s cubic-bezier(.2,.7,.2,1) both}
+.ah{font-size:16px;margin:18px 0 12px}
+.isum{align-items:center}.isum>div{flex:1}
+.tpill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 50%,#ffb347));color:#fff;white-space:nowrap;vertical-align:3px}
+.tpill.ok{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
+.cabanner{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:16px;padding:14px;border-radius:14px;border:1px dashed var(--line);background:none;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.cabanner:hover{border-color:var(--acc);background:var(--acc2)}.cabanner b{display:block}.cabanner small{color:var(--mute);font-size:13px}
+.fam{display:grid;gap:8px;margin:12px 0}
+.fm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--sf2);animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.fm b{display:block}.fm small{display:block;color:var(--mute);font-size:13px}.fm .link{min-height:36px}
+.fm.free{background:none;border:1px dashed var(--line)}.fm.free .av2{background:none;border:1px dashed var(--line);color:var(--mute)}
+.av2{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--ink);color:var(--bg)}
+.fhero,.rhero{border-radius:18px;padding:20px;background:linear-gradient(140deg,var(--acc2),var(--sf2));margin-bottom:14px}
+.fhero h3,.rhero h3{font-size:20px;margin-bottom:6px}.fhero p,.rhero p{margin:0 0 14px;color:var(--mute)}
+.rhero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}.rhero p{margin:0}
+.rstat{display:flex;gap:10px}.rstat div{background:var(--sf);border-radius:14px;padding:10px 14px;text-align:center;min-width:84px}.rstat b{display:block;font-size:26px;font-weight:700}.rstat span{font-size:12px;color:var(--mute)}
+@media(max-width:560px){.rhero{grid-template-columns:minmax(0,1fr)}}
+.rlink{display:grid;gap:6px;margin:6px 0 12px}.rlink>span{font-size:13px;color:var(--mute)}.rlink div{display:flex;gap:8px}.rlink input{flex:1}
+.rshare{display:flex;gap:8px;flex-wrap:wrap}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.srow b{display:block}.srow span{font-size:13px;color:var(--mute)}.srow select{width:auto}
+.gnote{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,var(--acc2),var(--sf));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:16px;padding:14px 16px;margin-bottom:14px;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.gnote>div:not(.gacts){flex:1 1 260px}.gnote b{display:block}.gnote span:not(.ico){font-size:14px;color:var(--mute)}.gacts{display:flex;gap:8px}
+.gnote.inst{background:var(--sf);border-color:var(--line)}
+.isteps{padding-left:20px;line-height:1.9}
+/* ---------- score ---------- */
+.sc.score{flex-direction:row;align-items:center;gap:14px}
+.scr{position:relative;flex:none;display:grid;place-items:center}.scr .scn{position:absolute;font-size:18px;font-weight:700}
+.ring .rg{transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.anim .ring .rg,dialog .ring .rg{animation:ringIn 1.3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ringIn{from{stroke-dashoffset:var(--c)}}
+.scx{display:flex;flex-direction:column;gap:2px;min-width:0}.scx small{color:var(--mute);font-size:13px;font-weight:500}.scx b{font-size:21px;font-weight:600;letter-spacing:-.02em}.scx>span{font-size:14px;color:var(--mute)}
+.sch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin:8px 0 20px}
+@media(max-width:600px){.sch{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.scr.big{width:148px;height:148px}.scn2{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.scn2 b{font-size:48px;font-weight:700;line-height:1;letter-spacing:-.03em}.scn2 span{font-size:13px;color:var(--mute);font-weight:500}
+.sct h2{font-size:22px;margin-bottom:6px}
+.stip{margin-top:12px;background:var(--acc2);border-radius:12px;padding:10px 12px}.stip b{display:block;font-size:14px}.stip span{font-size:14px;color:var(--mute)}
+.sparts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.sparts{grid-template-columns:minmax(0,1fr)}}
+.sp{background:var(--sf2);border-radius:14px;padding:12px 14px;animation:rise .45s cubic-bezier(.2,.7,.2,1) both}.sp:nth-child(2){animation-delay:.04s}.sp:nth-child(3){animation-delay:.08s}.sp:nth-child(4){animation-delay:.12s}.sp:nth-child(5){animation-delay:.16s}.sp:nth-child(6){animation-delay:.2s}
+.sph{display:flex;justify-content:space-between;align-items:baseline}.sph b{font-size:14px}.sph em{font-style:normal;font-weight:700}.sph small{color:var(--mute);font-weight:400}
+.spb{height:8px;border-radius:4px;background:var(--sf);overflow:hidden;margin:8px 0 6px}.spb i{display:block;height:100%;border-radius:4px;transform-origin:left;animation:growX .9s cubic-bezier(.2,.7,.2,1) .2s both}
+.sp>small{font-size:13px}
+.shist{display:flex;align-items:end;gap:10px;height:130px}.shist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px;height:100%}
+.shist i{display:block;width:100%;max-width:40px;border-radius:8px 8px 4px 4px;transform-origin:bottom;animation:growY .8s cubic-bezier(.2,.7,.2,1) both}.shist b{font-size:13px}.shist span{font-size:12px;color:var(--mute)}
+/* ---------- tax pro ---------- */
+#tpro{display:grid;gap:16px;margin-bottom:16px}
+.tlock{position:relative;overflow:hidden;border-radius:20px;background:var(--sf);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center;padding:24px}
+@media(max-width:760px){.tlock{grid-template-columns:minmax(0,1fr)}}
+.tlprev{display:grid;gap:14px;filter:blur(1.5px);opacity:.75}.tlbar{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}.tlbar i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--acc),#ffb347)}
+.tlc h2{font-size:24px;margin:10px 0 8px}.tlc p{color:var(--mute);margin:0 0 16px}.tlc .row{display:flex;gap:8px;flex-wrap:wrap}
+.tcg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;margin-top:12px}
+@media(max-width:820px){.tcg{grid-template-columns:minmax(0,1fr)}}
+.tin{display:grid;gap:10px}.tin label{display:grid;gap:4px}.tin label>span{font-size:14px;font-weight:500}.tin small{font-size:12px;color:var(--mute)}
+.tout{background:var(--sf2);border-radius:16px;padding:18px;align-self:start}
+.tvs{display:grid;gap:14px}.tr2{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:500}
+.tb{height:16px;border-radius:8px;background:var(--sf);overflow:hidden}.tb i{display:block;height:100%;border-radius:8px;background:var(--mute);transform-origin:left;transition:width .6s cubic-bezier(.2,.7,.2,1);animation:growX .9s cubic-bezier(.2,.7,.2,1) both}
+.tr2.win .tb i{background:linear-gradient(90deg,var(--pos),#7be3a4)}.tr2.win b{color:var(--pos)}.tr2 b{font-size:18px}
+.tverd{margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.tverd b{display:block;font-size:18px}.tverd span{font-size:14px;color:var(--mute)}
+.tbd{margin-top:10px}.tbd summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
+.tbd table{font-size:13px;margin-top:6px}.tbd td,.tbd th{padding:6px 4px}.tbd td:not(:first-child),.tbd th{text-align:right}.tbd tr.tt td{font-weight:600}
+.tempty{display:grid;gap:4px;text-align:center;padding:28px 10px}.tempty span{color:var(--mute);font-size:14px}
+.fine2{font-size:12px;color:var(--mute);margin:14px 0 0}
+#caCode{font-weight:600;letter-spacing:.06em}
+/* ---------- CA ---------- */
+.cacode{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:20px;padding:22px 24px;margin-bottom:16px}
+.cacode span{display:block;opacity:.7;font-size:14px}.cacode b{display:block;font-size:clamp(34px,5vw,48px);font-weight:700;letter-spacing:.08em}.cacode small{opacity:.75}.cacode .row{display:flex;gap:8px;flex-wrap:wrap}
+.cacode .btn:not(.pri){background:color-mix(in srgb,var(--bg) 14%,transparent);color:var(--bg)}
+.cahero2{max-width:640px;margin:20px auto;text-align:center;display:grid;gap:12px;justify-items:center}.cahero2 h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}.cahero2 p{color:var(--mute);margin:0}.cahero2 .pinc{justify-items:start}
+.skel{height:56px;border-radius:12px;margin:8px 0;background:linear-gradient(90deg,var(--sf2) 30%,color-mix(in srgb,var(--sf2) 50%,var(--sf)) 50%,var(--sf2) 70%);background-size:300% 100%;animation:skel 1.2s linear infinite}
+@keyframes skel{to{background-position:-150% 0}}
+.cas h2{font-size:28px}.cas h3,.pdoc h3{display:flex;justify-content:space-between;font-size:16px;margin:18px 0 6px}
+.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th,.ctab td{padding:6px;border-bottom:1px solid var(--line);text-align:left}.ctab td:last-child,.ctab th:last-child{text-align:right;white-space:nowrap}
+</style>
 <section class="view" id="v-bills" hidden>
   <div class="ph"><div><h1>Bills &amp; EMIs</h1><p>Every repeat payment coming up, found from your statements. Get a reminder on your phone before each due date and never pay a late fee.</p></div><div class="row"><button class="btn" data-act="billAdd">+ Add a bill</button><button class="btn pri" data-act="billIcs">Add all to my calendar</button></div></div>
   <div class="bstats" id="bstats"></div>
@@ -558,9 +671,11 @@ html.noscroll{overflow:hidden}
   <div class="ph"><div><h1>Tax pack</h1><p>Payments that can lower your income tax, picked out of your statements and ready to hand to your CA.</p></div><div class="row"><select id="tyear" data-ch="tyear" aria-label="Tax year" style="width:auto"></select><button class="btn" data-act="taxCopy">Copy for my CA</button><button class="btn pri" data-act="taxPdf">Save as PDF</button></div></div>
   <div id="tregime"></div>
   <div class="thero" id="thero"></div>
+  <div id="tpro"></div>
   <div class="grid" id="tgrid"></div>
   <p class="mute" style="font-size:13px;margin-top:16px">Kharcha is not a tax adviser. The limits shown are the standard ones and your situation may differ. Confirm with a CA before you file.</p>
 </section>
+<section class="view" id="v-clients" hidden><div class="ph"><div><h1>Clients</h1><p>Tax summaries your clients send you. They are encrypted for your account alone and open only in your browser.</p></div></div><div id="cabox"></div></section>
 <section class="view" id="v-manage" hidden><div class="grid" id="mgrid"></div></section>
 <footer class="disc">
   <p><b>Please note:</b> Kharcha organises the transactions you upload. It is not a bank, payment service, credit bureau or financial adviser, and nothing here is financial, investment, tax or legal advice. Categories, forecasts and insights are generated automatically and can be wrong — always check important figures against your bank's official statement.</p>
@@ -777,6 +892,7 @@ html.vtpro::view-transition-new(root){animation:proReveal 1.15s cubic-bezier(.65
   <div class="payc">
     <h1>Your free trial has ended</h1>
     <p>Your transactions, budgets and rules are safe in your account. Pick a plan to keep tracking.</p>
+    <div id="payInvite"></div>
     <div class="plans" id="plans"></div>
     <div class="prow"><small class="mute">UPI, cards and net banking via Razorpay. One-time payment, nothing renews automatically.</small><span><button class="link" data-act="exportAll">Copy my data as CSV</button><button class="link" data-act="signout">Sign out</button></span></div>
   </div>
@@ -999,7 +1115,7 @@ D.addEventListener('close',()=>{if(D.open)return;if(IMP&&!IMP.busy){IMP=null;nex
 async function copyText(s,label){try{await navigator.clipboard.writeText(s);toast(label+' copied to the clipboard')}catch(e){openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>${esc(label)}</h2><p class="mute">Copying was blocked here. Select all of the text below and copy it.</p><textarea readonly id="copyTa" style="min-height:260px">${esc(s)}</textarea>`);const ta=$('#copyTa');ta.focus();ta.select()}}
 
 /* ---------- rendering ---------- */
-const VIEWS=['overview','transactions','budgets','bills','savings','tax','insights','manage'];
+const VIEWS=['overview','transactions','budgets','bills','savings','tax','insights','clients','manage'];
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'overview'};
 const catOpts=(sel,auto)=>{const g=k=>S.cats.filter(c=>c.kind===k).map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('');return(auto?`<option value="">Auto-detect</option>`:'')+`<optgroup label="Spending">${g('exp')}</optgroup><optgroup label="Income">${g('inc')}</optgroup>`};
 let SORT={k:'date',d:-1},LIMIT=60;const SEL=new Set();
@@ -1010,8 +1126,8 @@ function render(){
   refreshCM();
   const v=view();
   for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
-  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#fbar').hidden=['budgets','manage','bills','savings','tax'].includes(v)||!S.txns.length;
+  $$('.tabs a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));moveTab();
+  $('#fbar').hidden=['budgets','manage','bills','savings','tax','clients'].includes(v)||!S.txns.length;$('#tabClients').hidden=!isCA();
   $$('.tabs .new').forEach(n=>n.hidden=!!S.set.seen?.[n.dataset.new]&&n.dataset.new!==v);if(['bills','savings','tax'].includes(v)&&!S.set.seen?.[v]&&USER){(S.set.seen??={})[v]=1;save()}
   const vw=$('#v-'+v);if(LASTV!==v){LASTV=v;vw.classList.remove('anim');void vw.offsetWidth;vw.classList.add('anim');clearTimeout(vw._t);vw._t=setTimeout(()=>vw.classList.remove('anim'),1100)}
   $('#sampleNote').hidden=!S.sample;
@@ -1024,6 +1140,7 @@ function render(){
   else if(v==='bills')renderBills();
   else if(v==='savings')renderSavings();
   else if(v==='tax')renderTax();
+  else if(v==='clients')renderClients();
   else renderManage(L);
 }
 function syncControls(){
@@ -1474,7 +1591,7 @@ const ACT={
   trySmart:b=>{applySmart(b.dataset.q);location.hash='#transactions'},
   idoit:doImport,undo,
   hideCheck:()=>{S.set.hideChecklist=true;save();render()},goBud:()=>{location.hash='#budgets'},goIns:()=>{location.hash='#insights'},
-  account:()=>openAcct(),
+  account:()=>openAcct('plan'),
   signout:async()=>{await forgetKey();try{localStorage.removeItem(KEY);localStorage.removeItem('kh.pro');sessionStorage.clear()}catch(e){}await SBC.auth.signOut();location.href='/'},
   lockMode:b=>showLock(b.dataset.m,''),
   copyRc:b=>copyText(b.dataset.rc,'Recovery code'),
@@ -1482,8 +1599,6 @@ const ACT={
   impMenu:()=>{},
   buy:b=>buy(b.dataset.plan,b),authMode:b=>showAuth(b.dataset.m),
   exportAll:()=>{F={...F0,preset:'all'};ACT.copycsv()},
-  cancelSub:()=>openDlg(`<h2>Cancel your subscription?</h2><p class="mute">You keep Pro until the end of the period you've paid for. Your data stays in your account.</p><div class="dfoot"><button class="btn ghost" data-act="account">Keep Pro</button><button class="btn pri" data-act="cancelGo">Cancel subscription</button></div>`),
-  cancelGo:async b=>{b.disabled=true;const j=await api('/api/cancel');if(j.ok){if(j.profile)PROF=j.profile;$('#pill').textContent=planStatus();gate();closeDlg();toast('Subscription cancelled. You will not be charged again.')}else{b.disabled=false;toast(j.error||'Could not cancel')}},
   delacct:()=>openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Delete your account?</h2><p class="mute">This permanently deletes your account, every transaction and your settings, and cancels any subscription. It can't be undone. Use "Copy full backup" in Categories &amp; data first if you want a copy.</p><form id="delF" class="frow"><input id="delIn" placeholder="Type DELETE" autocomplete="off" aria-label="Type DELETE to confirm"><button class="btn pri">Delete forever</button></form>`)
 };
 function applySmart(s){const r=smart(s);const keep={...F};F={...F0,preset:keep.preset,from:keep.from,to:keep.to,...r};if(!r.preset&&F.preset==='custom'&&!F.from){F.preset='90d'}const bits=[];if(r.cats)bits.push(r.cats.map(c=>CM[c].name).join(', '));if(r.min!=null&&r.max!=null)bits.push(`${money(r.min)} – ${money(r.max)}`);else if(r.min!=null)bits.push('over '+money(r.min));else if(r.max!=null)bits.push('under '+money(r.max));if(r.preset)bits.push(periodLabel());if(r.type)bits.push(r.type==='debit'?'money out':'money in');if(r.q)bits.push(`“${r.q}”`);render();if(bits.length>1||r.cats||r.preset)toast('Showing '+bits.join(' · '))}
@@ -1769,6 +1884,7 @@ function renderTax(){
     ${g.man.map(m=>`<div class="ti man"><span class="mtag">Added</span><span><b>${esc(m.label)}</b></span><em>${m2(m.amt)}</em><button class="link" data-act="taxDel" data-id="${esc(m.id)}" aria-label="Remove">Remove</button></div>`).join('')}
     ${!g.items.length&&!g.man.length?'<p class="ok-empty">Nothing found in your statements for this tax year.</p>':''}</div>
     <button class="btn sm ghost" data-act="taxAdd" data-g="${g.id}">+ Add an amount</button></div>`).join('')+(empty.length?`<div class="card tg2"><h2>Nothing found yet</h2><p class="mute">None of these showed up in your statements for ${fyLbl(TY)}. Paid one another way? Add it.</p><div class="titems">${empty.map(g=>`<div class="ti man"><span class="ico">${ICON.tax}</span><span><b>${esc(g.name)}</b><small>${esc(g.tip)}</small></span><span></span><button class="btn sm ghost" data-act="taxAdd" data-g="${g.id}">+ Add</button></div>`).join('')}</div></div>`:'');
+  renderTaxPro(G);
 }
 function taxAddDlg(gid){const g=TAXG.find(x=>x.id===gid);openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Add to ${esc(g.name)}</h2><p class="mute">For payments that aren't in your bank statements, like EPF from your payslip or a premium paid in cash. Tax year ${fyLbl(TY)}.</p>
   <form id="taxF"><input type="hidden" name="g" value="${esc(gid)}"><div class="fg"><label class="w2">What is it?<input name="label" required maxlength="60" placeholder="${gid==='inv'?'e.g. EPF from salary':'e.g. Premium paid in cash'}"></label><label>Amount for the year<input name="amt" type="number" min="1" step="1" inputmode="numeric" required placeholder="0"></label></div>
@@ -1884,6 +2000,7 @@ async function wBlob(){const c=await wCanvas();return new Promise(r=>c.toBlob(r,
 /* ---------- overview strip & insights entry ---------- */
 function renderStrip(){
   const box=$('#ovStrip');if(!box)return;const F_=found(),B=billList(),nb=B.find(b=>b.st!=='late')||B[0],td=new Date(),mo=td.getMonth(),cards=[];
+  {const sc=scoreCard();if(sc)cards.push(sc)}
   cards.push(`<a class="sc hi" href="#savings"><small><span class="ico">${ICON.save}</span>Found for you</small><b>${money(F_.total)}</b><span>in the last 12 months</span></a>`);
   const late=B.filter(b=>b.st==='late'),soon=B.filter(b=>b.st==='soon');
   cards.push(late.length||soon.length?`<a class="sc warn" href="#bills"><small><span class="ico">${ICON.bill}</span>${late.length?'Bill to check':'Due soon'}</small><b>${esc((late[0]||soon[0]).name)} ${short((late[0]||soon[0]).amt)}</b><span>${late.length?`was due ${rel(late[0].due)}`:`due ${rel(soon[0].due)}`}${late.length+soon.length>1?` · +${late.length+soon.length-1} more`:''}</span></a>`:`<a class="sc" href="#bills"><small><span class="ico">${ICON.bill}</span>Next bill</small><b>${nb?esc(nb.name)+' '+short(nb.amt):'None found'}</b><span>${nb?'due '+rel(nb.due):'Add your bills to get reminders'}</span></a>`);
@@ -1920,7 +2037,8 @@ Object.assign(ACT,{
 });
 Object.assign(CH,{
   taxInc:el=>{MY().tax.inc[el.dataset.id]=el.checked;save();renderTax()},
-  tyear:el=>{TY=+el.value;renderTax()}
+  tyear:el=>{TY=+el.value;renderTax()},
+  lang:el=>window.KHI18N?.set(el.value)
 });
 document.addEventListener('input',e=>{if(e.target.id==='trkQ')trackRefundDlg(e.target.value)});
 addEventListener('keydown',e=>{if(!WR)return;e.stopPropagation();if(e.key==='Escape'){e.preventDefault();wClose()}else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();ACT.wNext()}else if(e.key==='ArrowLeft'){e.preventDefault();ACT.wPrev()}},true);
@@ -1928,6 +2046,278 @@ document.addEventListener('submit',e=>{const id=e.target.getAttribute('id');
   if(id==='billF'){const fd=new FormData(e.target);const o={id:uid(),name:String(fd.get('name')).trim(),amt:Math.round(+fd.get('amt')),start:String(fd.get('start')),lab:String(fd.get('lab')),cat:String(fd.get('cat'))};if(!o.name||!(o.amt>0)||!o.start)return;o.day=pd(o.start).getDate();snap();MY().bills.man.push(o);flash('m:'+o.id);save();closeDlg();render();toast(`${o.name} added. Tap “Remind me” to put it in your calendar.`,[U],7000)}
   else if(id==='taxF'){const fd=new FormData(e.target);const o={id:uid(),g:String(fd.get('g')),label:String(fd.get('label')).trim(),amt:Math.round(+fd.get('amt')),y:TY};if(!o.label||!(o.amt>0))return;snap();MY().tax.man.push(o);save();closeDlg();render();toast('Added',[U])}
 });
+
+const LANGS=window.KHI18N?.LANGS||[['en','English']],LANG=window.KHI18N?.lang||'en';
+/* ================= plans, family, referrals, Tax Pro, CA plan ================= */
+let GROW=null,PLANMODE='me',ACCT_TAB='plan',CAQ=null;
+const live=d=>!!d&&Date.parse(d)>nowMs();
+const isLifetime=(p=PROF)=>p?.plan==='lifetime'&&paidLive(p);
+const isFamOwner=(p=PROF)=>String(p?.plan||'').startsWith('family')&&paidLive(p);
+const isCA=(p=PROF)=>!!p?.ca_code||live(p?.ca_until);
+const hasTaxPro=(p=PROF)=>!!p&&(p.is_admin||live(p.tax_pro_until)||live(p.ca_until)||(paidLive(p)&&['yearly','family_yearly','lifetime'].includes(p.plan))||(GROW?.family?.role==='member'&&GROW.family.ownerPlan==='family_yearly'&&live(p.comp_until)));
+const PR=()=>({monthly:49,yearly:399,family_monthly:99,family_yearly:799,lifetime:999,taxpro:199,ca_monthly:499,...(CFG?.prices||{})});
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
+async function loadGrow(){try{const j=await api('/api/me',{action:'state'});if(j.ok){GROW=j.state;if(CFG&&GROW.lifetimeLeft!=null)CFG.lifetimeLeft=GROW.lifetimeLeft}}catch(e){}renderGrowNote();if(D.open&&$('#acctDlg'))openAcct();if(view()==='tax'||view()==='clients')render()}
+function planLabel(p=PROF){if(!p)return'';if(isLifetime(p))return'Pro for life';if(paidLive(p))return{monthly:'Pro · monthly',yearly:'Pro · yearly',family_monthly:'Family · monthly',family_yearly:'Family · yearly'}[p.plan]||'Pro';if(live(p.comp_until))return p.family_owner?'Family member':live(p.ca_until)?'Pro · CA plan':'Pro (gifted)';return''}
+
+/* ---------- plan picker ---------- */
+function plansHTML(){
+  const P=PR(),fam=PLANMODE==='family',m=fam?'family_monthly':'monthly',y=fam?'family_yearly':'yearly';
+  const sv=Math.round((1-P[y]/(P[m]*12))*100),left=CFG?.lifetimeLeft,cap=CFG?.lifetimeCap||500,ltOn=!fam&&left!==0&&!isLifetime();
+  const per=fam?' for up to 4 people':'';
+  return(TESTPAY()?'<p class="testpay"><b>Test mode.</b> Payments are simulated by Razorpay: no real money is charged, and UPI requests approve themselves after a few seconds.</p>':'')+
+  `<div class="pmode" role="group" aria-label="Who is it for"><button class="${fam?'':'on'}" data-act="pmode" data-v="me" aria-pressed="${!fam}">Just me</button><button class="${fam?'on':''}" data-act="pmode" data-v="family" aria-pressed="${fam}">Family <small>up to 4</small></button><i class="pmk" style="translate:${fam?'100%':'0'}"></i></div>
+  <div class="plan"><h3>Monthly</h3><div class="pr">${rs(P[m])}<small> / month</small></div><p>${fam?'You and 3 people you invite each get full Pro, with separate private data.':'30 days of Pro. Pay again whenever you like.'}</p><ul class="pinc"><li>Everything in Pro${per}</li><li>No auto-renewal</li></ul><button class="btn ghost" data-act="buy" data-plan="${m}">Choose monthly</button></div>
+  <div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">${rs(P[y])}<small> / year</small></div><p>About ${rs(Math.round(P[y]/12))} a month${fam?' for the whole family':''}.</p><ul class="pinc"><li>Everything in Pro${per}</li><li><b>Tax Pro included</b></li></ul><button class="btn pri" data-act="buy" data-plan="${y}">Choose yearly</button></div>
+  ${fam?`<div class="plan fnote"><h3>How Family works</h3><p>You pay once. Invite up to 3 people by email from your account. Everyone gets their own private, encrypted Kharcha — nobody sees anyone else's spending.</p></div>`:ltOn?`<div class="plan life"><span class="badge gold">Launch deal</span><h3>Lifetime</h3><div class="pr">${rs(P.lifetime)}<small> once</small></div><p>Pay once, use Kharcha Pro forever.</p><ul class="pinc"><li>Every future feature</li><li><b>Tax Pro included</b></li></ul>${left!=null?`<div class="lleft"><div class="lbar"><i style="width:${Math.max(4,left/cap*100)}%"></i></div><small>${left} of ${cap} left</small></div>`:''}<button class="btn gold" data-act="buy" data-plan="lifetime">Get lifetime</button></div>`:`<div class="plan fnote"><h3>Lifetime deal</h3><p>${isLifetime()?"You already have Kharcha Pro for life.":'All 500 lifetime deals have been claimed. The yearly plan is the next best value.'}</p></div>`}`;
+}
+const rePlans=()=>$$('.plans').forEach(x=>x.innerHTML=plansHTML());
+
+/* ---------- family & invite notes ---------- */
+function renderGrowNote(){
+  const box=$('#growNote');if(!box)return;const inv=GROW?.family?.invitedBy||[];
+  box.innerHTML=inv.length?`<div class="gnote"><span class="ico">${ICON.star}</span><div><b>${esc(inv[0].name||inv[0].email)} invited you to their Family plan</b><span>Join and get Kharcha Pro free while their plan is active. Your data stays private to you.</span></div><div class="gacts"><button class="btn sm pri" data-act="famAccept" data-o="${esc(inv[0].id)}">Join family</button><button class="btn sm ghost" data-act="famDecline" data-o="${esc(inv[0].id)}">No thanks</button></div></div>`:'';
+  let ins='';try{ins=DEFERRED&&!INSTALLED&&!localStorage.getItem('kh.noinst')&&matchMedia('(max-width:820px)').matches?`<div class="gnote inst"><span class="ico">${ICON.bill}</span><div><b>Install Kharcha on your phone</b><span>Open it from your home screen like any app. No app store needed.</span></div><div class="gacts"><button class="btn sm pri" data-act="install">Install</button><button class="btn sm ghost" data-act="installHide">Not now</button></div></div>`:''}catch(e){}
+  box.innerHTML+=ins;
+  const pi=$('#payInvite');if(pi)pi.innerHTML=inv.length?box.innerHTML.replace(ins,''):'';
+}
+function refLink(){return GROW?.referral?.code?`${location.origin}/?r=${GROW.referral.code}`:''}
+function shareText(){return`I track my spending with Kharcha — it sorts bank statements automatically and found money I didn't know I was losing. Use my link for 14 days free: ${refLink()}`}
+
+/* ---------- account dialog ---------- */
+function openAcct(tab){
+  if(tab)ACCT_TAB=tab;const p=PROF||{},pl=paidLive(p),inTrial=live(p.trial_ends_at),fam=GROW?.family,ref=GROW?.referral;
+  let st;
+  if(isLifetime(p))st='Kharcha Pro is yours for life. Thank you for backing us early.';
+  else if(pl)st=`${planLabel(p)} · active until ${dShort(p.current_period_end)}. Buy again any time to add more time.`;
+  else if(live(p.comp_until))st=p.family_owner?`On ${fam?.owner?.name?esc(fam.owner.name)+"'s":'a'} Family plan until ${dShort(p.comp_until)}.`:`Pro until ${dShort(p.comp_until)}.`;
+  else st=inTrial?`Free trial ends on ${dShort(p.trial_ends_at)}.`:'Your free trial has ended.';
+  const tabs=[['plan','Plan'],['family','Family'],['invite','Invite friends'],['more','Settings']];
+  let body='';
+  if(ACCT_TAB==='plan')body=`<div class="isum"><div><b>${esc(planLabel(p)||planStatus())}</b><span>${st}</span></div>${hasTaxPro(p)?'<span class="tpill">Tax Pro</span>':''}</div>
+    ${isLifetime(p)?'':`<h3 class="ah">${pl||live(p.comp_until)?'Add more time or switch plan':'Choose your plan'}</h3><div class="plans">${plansHTML()}</div><p class="mute small">${inTrial?'Paying now adds the time after your trial. ':''}UPI, cards and net banking via Razorpay. Nothing renews automatically.</p>`}
+    <button class="cabanner" data-act="caOpen"><span class="ico">${ICON.tax}</span><span><b>${isCA(p)?'Open your CA client inbox':'Are you a chartered accountant?'}</b><small>${isCA(p)?'See tax summaries your clients sent you.':'Get your clients\' tax summaries, encrypted end to end. '+rs(PR().ca_monthly)+'/month, Pro included.'}</small></span></button>`;
+  else if(ACCT_TAB==='family'){
+    if(!GROW)body=`<p class="mute">Family details couldn't load. Check your connection and try again.</p>`;
+    else if(fam.role==='owner'){const n=fam.members.length+fam.invites.length;body=`<p class="mute">Your Family plan covers you and up to 3 people. Each person gets their own private, encrypted Kharcha.</p>
+      <div class="fam">${[{me:1,name:p.name||'You',email:USER?.email},...fam.members,...fam.invites.map(e=>({email:e,pending:1}))].map(m=>`<div class="fm"><span class="av2">${esc((m.name||m.email||'?')[0].toUpperCase())}</span><span><b>${esc(m.me?'You':m.name||m.email)}</b><small>${m.me?'Plan owner':m.pending?'Invite sent · waiting for them to join':esc(m.email)}</small></span>${m.me?'':m.pending?`<button class="link" data-act="famCancel" data-e="${esc(m.email)}">Cancel invite</button>`:`<button class="link" data-act="famRemove" data-id="${esc(m.id)}">Remove</button>`}</div>`).join('')}
+      ${Array.from({length:Math.max(0,3-n)},()=>'<div class="fm free"><span class="av2">+</span><span><b>Free seat</b><small>Invite someone below</small></span></div>').join('')}</div>
+      ${n<3?`<form id="famF" class="frow"><input id="famE" type="email" required placeholder="Their email address" aria-label="Email to invite"><button class="btn pri">Send invite</button></form><p class="mute small">They sign up at Kharcha with this email and see your invitation straight away. <button type="button" class="link inl" data-act="famWa">Tell them on WhatsApp</button></p>`:'<p class="mute small">All seats are taken. Remove someone to invite a new person.</p>'}`}
+    else if(fam.role==='member')body=`<div class="isum"><div><b>You're on ${esc(fam.owner.name||fam.owner.email)}'s Family plan</b><span>Pro is free for you until ${dShort(fam.until)}. Your data is private: they can't see your transactions.</span></div></div><button class="btn ghost" data-act="famLeave">Leave this Family plan</button>`;
+    else body=`${fam.invitedBy.length?`<div class="gnote"><div><b>${esc(fam.invitedBy[0].name||fam.invitedBy[0].email)} invited you</b><span>Join their Family plan to get Pro free.</span></div><div class="gacts"><button class="btn sm pri" data-act="famAccept" data-o="${esc(fam.invitedBy[0].id)}">Join</button></div></div>`:''}
+      <div class="fhero"><h3>One plan for the whole family</h3><p>You pay ${rs(PR().family_monthly)} a month or ${rs(PR().family_yearly)} a year and invite up to 3 people. Everyone gets full Pro with their own private, encrypted data.</p><button class="btn pri" data-act="famPick">See Family plans</button></div>`;
+  }
+  else if(ACCT_TAB==='invite')body=!GROW?`<p class="mute">Invites couldn't load. Check your connection and try again.</p>`:`<div class="rhero"><div><h3>Give 14 days, get a free month</h3><p>Friends who sign up with your link get 14 days free instead of 7. When one of them buys any plan, you get a month of Pro free. Up to 12 free months.</p></div><div class="rstat"><div><b>${ref.joined||0}</b><span>joined</span></div><div><b>${ref.rewards||0}</b><span>free months earned</span></div></div></div>
+    <label class="rlink"><span>Your invite link</span><div><input readonly value="${esc(refLink())}" id="refIn" aria-label="Your invite link"><button class="btn" data-act="refCopy">Copy</button></div></label>
+    <div class="rshare"><a class="btn pri" href="https://wa.me/?text=${encodeURIComponent(shareText())}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn ghost" data-act="refShare">More ways to share</button></div><p class="mute small">Your code is <b>${esc(ref.code||'')}</b>.</p>`;
+  else body=`<div class="srow"><div><b>Language</b><span>Kharcha in your language.</span></div><select data-ch="lang" aria-label="Language">${LANGS.map(([k,n])=>`<option value="${k}"${LANG===k?' selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="srow"><div><b>Install the app</b><span>${installHint()}</span></div>${INSTALLED?'<span class="tpill ok">Installed</span>':`<button class="btn sm" data-act="install">Install</button>`}</div>
+    <div class="sec"><span class="lockic" aria-hidden="true"></span><div><b>End-to-end encrypted</b><span>Your transactions are locked with a key only you hold. Not even the Kharcha team can read them.</span></div><button class="btn sm" data-act="newRc">New recovery code</button></div>
+    <div class="dfoot" style="margin-top:16px">${p.is_admin?'<a class="btn ghost sp" href="/admin">Admin panel</a>':''}<button class="btn ghost danger" data-act="delacct">Delete account</button><button class="btn" data-act="signout">Sign out</button></div>`;
+  openDlg(`<div id="acctDlg"><button class="btn sm x" data-act="close">Close</button><div class="ahd"><span class="av big">${esc(((p.name||USER?.email||'?').trim()[0]||'?').toUpperCase())}</span><div><h2>${esc(p.name||'Your account')}</h2><p class="mute">${esc(USER?.email||'')}</p></div></div>
+  <div class="atabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${ACCT_TAB===k}" class="${ACCT_TAB===k?'on':''}" data-act="acctTab" data-t="${k}">${l}${k==='family'&&GROW?.family?.invitedBy?.length?'<i class="dotn"></i>':''}</button>`).join('')}</div>
+  <div class="apane" key="${ACCT_TAB}">${body}</div></div>`);D.classList.add('wide');
+}
+
+/* ---------- Tax Pro: old vs new regime estimate ---------- */
+const NEW_SL=[[4e5,0],[8e5,.05],[12e5,.10],[16e5,.15],[20e5,.20],[24e5,.25],[Infinity,.30]];
+const OLD_SL=[[2.5e5,0],[5e5,.05],[10e5,.20],[Infinity,.30]];
+const slab=(x,sl)=>{let t=0,pv=0;for(const[l,r]of sl){if(x<=pv)break;t+=(Math.min(x,l)-pv)*r;pv=l}return t};
+const taxNew=ti=>{let t=slab(ti,NEW_SL);t=ti<=12e5?Math.max(0,t-6e4):Math.min(t,ti-12e5);return Math.round(t*1.04)};
+const taxOld=ti=>{let t=slab(ti,OLD_SL);if(ti<=5e5)t=Math.max(0,t-12500);return Math.round(t*1.04)};
+function regimeCalc(G){
+  const c=MY().tax.calc||(MY().tax.calc={sal:'',oth:'',hra:'',hl:'',ex:''}),n=k=>Math.max(0,+c[k]||0);
+  const d80c=Math.min(G[0].total,15e4),dh=Math.min(G[1].total,25e3),dn=Math.min(G[2].total,5e4),sal=n('sal'),inc=sal+n('oth');
+  const sdN=sal?Math.min(75e3,sal):0,sdO=sal?Math.min(5e4,sal):0,hl=Math.min(n('hl'),2e5);
+  const dedO=sdO+n('hra')+hl+d80c+dh+dn+n('ex');
+  const tiN=Math.max(0,inc-sdN),tiO=Math.max(0,inc-dedO),tN=taxNew(tiN),tO=taxOld(tiO);
+  let need=0;if(tO>tN&&inc){let lo=0,hi=inc;for(let i=0;i<40;i++){const m=(lo+hi)/2;taxOld(Math.max(0,tiO-m))>tN?lo=m:hi=m}need=Math.ceil(hi/1000)*1000}
+  return{c,inc,sal,d80c,dh,dn,hl,sdN,sdO,dedO,tiN,tiO,tN,tO,need};
+}
+function renderTaxPro(G){
+  const box=$('#tpro');if(!box)return;const ok=hasTaxPro();
+  if(!ok){box.innerHTML=`<div class="tlock"><div class="tlprev" aria-hidden="true"><div class="tlbar"><span>New regime</span><i style="width:62%"></i><b>₹••,•••</b></div><div class="tlbar"><span>Old regime</span><i style="width:84%"></i><b>₹••,•••</b></div></div>
+    <div class="tlc"><span class="tpill">Tax Pro</span><h2>Which regime saves you more?</h2><p>Enter your salary once. Kharcha uses the deductions it found above to estimate your tax both ways, shows the difference, and lets you send everything to your CA — encrypted, so only they can read it.</p>
+    <div class="row"><button class="btn pri" data-act="buy" data-plan="taxpro">Unlock Tax Pro · ${rs(PR().taxpro)} for a year</button><button class="btn ghost" data-act="account">Included in yearly plans</button></div></div></div>`;return}
+  const R=regimeCalc(G),best=R.tN<=R.tO?'new':'old',mx=Math.max(R.tN,R.tO,1),f=(k,l,ph,hint)=>`<label><span>${l}</span><input type="number" inputmode="numeric" min="0" step="1000" data-ch="tcalc" data-k="${k}" value="${esc(R.c[k])}" placeholder="${ph}">${hint?`<small>${hint}</small>`:''}</label>`;
+  box.innerHTML=`<div class="card tcalc"><div class="ch"><div><h2><span class="tpill">Tax Pro</span> Old vs new regime</h2><p class="mute">An estimate for tax year ${fyLbl(TY)} using the deductions found below. Change any number and it updates.</p></div></div>
+  <div class="tcg"><div class="tin">${f('sal','Salary for the year','e.g. 1200000','Before tax, including bonus')}${f('oth','Other income','e.g. 20000','Savings or FD interest, rent you receive')}${f('hra','HRA exemption','0','From your payslip or your CA')}${f('hl','Home loan interest','0','Self-occupied home, up to ₹2,00,000')}${f('ex','Other deductions','0','Parents\' health cover, eligible donations, education loan interest')}</div>
+  <div class="tout">${R.inc?`<div class="tvs"><div class="tr2 ${best==='new'?'win':''}"><span>New regime</span><div class="tb"><i style="width:${R.tN/mx*100}%"></i></div><b>${rs(R.tN)}</b></div><div class="tr2 ${best==='old'?'win':''}"><span>Old regime</span><div class="tb"><i style="width:${R.tO/mx*100}%"></i></div><b>${rs(R.tO)}</b></div></div>
+    <div class="tverd"><b>${R.tN===R.tO?'Both regimes come out the same.':`The ${best} regime saves you about ${rs(Math.abs(R.tN-R.tO))}.`}</b><span>${best==='new'&&R.need?`The old regime would need about ${rs(R.need)} more in deductions to win.`:best==='old'?`Your deductions of ${rs(R.dedO)} make the old regime worth it.`:''}</span></div>
+    <details class="tbd"><summary>See the working</summary><table><tr><th></th><th>New</th><th>Old</th></tr><tr><td>Income</td><td>${rs(R.inc)}</td><td>${rs(R.inc)}</td></tr><tr><td>Standard deduction</td><td>−${rs(R.sdN)}</td><td>−${rs(R.sdO)}</td></tr><tr><td>Investments & insurance</td><td>—</td><td>−${rs(R.d80c)}</td></tr><tr><td>Health insurance</td><td>—</td><td>−${rs(R.dh)}</td></tr><tr><td>NPS</td><td>—</td><td>−${rs(R.dn)}</td></tr><tr><td>HRA, home loan, other</td><td>—</td><td>−${rs(Math.max(0,R.dedO-R.sdO-R.d80c-R.dh-R.dn))}</td></tr><tr class="tt"><td>Taxable income</td><td>${rs(R.tiN)}</td><td>${rs(R.tiO)}</td></tr><tr class="tt"><td>Tax with 4% cess</td><td>${rs(R.tN)}</td><td>${rs(R.tO)}</td></tr></table></details>`:`<div class="tempty"><b>Enter your salary to compare.</b><span>Everything stays encrypted on your account.</span></div>`}
+  </div></div><p class="fine2">For individuals under 60. Uses the slabs, standard deduction and rebate for ${fyLbl(TY)}. Leaves out surcharge (income above ₹50 lakh), capital gains and other special income. An estimate, not tax advice — confirm with your CA.</p></div>
+  <div class="card tsend"><div class="ch"><div><h2>Send to my CA</h2><p class="mute">Your CA gets this tax summary${R.inc?' and the estimate':''}, encrypted in your browser with a key only their account holds. Kharcha can't read it.</p></div></div>
+  <form id="caF" class="frow"><input id="caCode" placeholder="CA code, e.g. CA7K2P9" maxlength="7" autocomplete="off" aria-label="Your CA's code" style="text-transform:uppercase"><button class="btn pri">Send summary</button></form>
+  ${(GROW?.sent||[]).length?`<div class="ll">${GROW.sent.map(s=>`<div class="lr"><i class="cdot2" style="background:var(--pos)"></i><div class="lm"><b>${esc(s.ca_name)}</b><small>Tax year ${fyLbl(s.tax_year)} · sent ${fmtD(s.created_at.slice(0,10))}</small></div><div class="la"></div><div class="lacts"><button class="link" data-act="caWithdraw" data-c="${esc(s.ca_code||'')}" data-y="${s.tax_year}">Withdraw</button></div></div>`).join('')}</div>`:'<p class="mute small">Ask your CA for their Kharcha code. CAs can join from Account → Plan.</p>'}</div>`;
+}
+async function caEncrypt(pubJwk,obj){
+  const pk=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+  const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=rnd(12);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,TE.encode(JSON.stringify(obj)));
+  const wk=await crypto.subtle.encrypt({name:'RSA-OAEP'},pk,await crypto.subtle.exportKey('raw',k));
+  return{k:toB64(wk),iv:toB64(iv),ct:toB64(ct)};
+}
+async function caDecrypt(blob){
+  if(!S.ca?.priv)throw new Error('no key');
+  const sk=await crypto.subtle.importKey('jwk',S.ca.priv,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},sk,fromB64(blob.k));
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:fromB64(blob.iv)},k,fromB64(blob.ct))));
+}
+function taxPayload(){const G=taxData(TY),R=hasTaxPro()?regimeCalc(G):null;return{v:1,ty:TY,sentAt:new Date().toISOString(),client:{name:PROF?.name||'',email:USER?.email||''},regime:MY().tax.regime||'',
+  groups:G.map(g=>({name:g.name,law:g.law,lim:g.lim||0,total:g.total,items:g.items.filter(i=>i.on).map(i=>({date:i.t.date,to:i.t.merchant,desc:i.t.desc.slice(0,80),amt:i.t.amt})),man:g.man.map(m=>({label:m.label,amt:m.amt}))})),
+  calc:R&&R.inc?{inc:R.inc,sal:R.sal,tN:R.tN,tO:R.tO,tiN:R.tiN,tiO:R.tiO,dedO:R.dedO,hra:+R.c.hra||0,hl:R.hl,ex:+R.c.ex||0}:null}}
+
+/* ---------- CA plan: client inbox ---------- */
+function renderClients(){
+  const box=$('#cabox');if(!box)return;const p=PROF||{};
+  if(!live(p.ca_until)&&!p.ca_code){box.innerHTML=caPitch();return}
+  if(!p.ca_code||!S.ca?.priv&&!CAQ?.resetAsk){box.innerHTML=p.ca_code&&!S.ca?.priv?`<div class="card"><h2>Set up a new key on this account</h2><p class="mute">Your private CA key isn't in this account's data, so summaries sent with the old key can't be opened. Creating a new key keeps your CA code; clients will need to send their summaries again.</p><form id="caSetF" class="frow"><input id="caName" value="${esc(p.ca_name||'')}" required maxlength="80" placeholder="Name clients know you by"><button class="btn pri">Create new key</button></form></div>`:
+    `<div class="card cahero"><h2>Set up your CA inbox</h2><p class="mute">Choose the name your clients will see. Kharcha then creates an encryption key that only your account holds, so summaries clients send you can be read by you alone.</p><form id="caSetF" class="frow"><input id="caName" required maxlength="80" placeholder="e.g. Ramesh & Co, Chartered Accountants"><button class="btn pri">Create my CA code</button></form></div>`;return}
+  const L=CAQ?.shares;
+  box.innerHTML=`<div class="cacode"><div><span>Your CA code</span><b>${esc(p.ca_code)}</b><small>${live(p.ca_until)?`CA plan active until ${dShort(p.ca_until)}`:'<span class="up">CA plan ended — clients can\'t send new summaries</span>'}</small></div><div class="row"><button class="btn" data-act="caCopy">Copy code</button><a class="btn pri" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Please send me your tax summary through Kharcha: open Kharcha → Tax → Send to my CA and enter my code ${p.ca_code}. It's encrypted so only I can read it. ${location.origin}`)}">Ask clients on WhatsApp</a>${live(p.ca_until)?'':`<button class="btn pri" data-act="buy" data-plan="ca_monthly">Renew · ${rs(PR().ca_monthly)}/month</button>`}</div></div>
+  <div class="card"><div class="ch"><div><h2>Client summaries</h2><p class="mute">${L?`${L.length} summar${L.length===1?'y':'ies'}. Opened only in your browser.`:'Loading…'}</p></div><button class="btn sm ghost" data-act="caRefresh">Refresh</button></div>
+  <div class="ll">${!L?'<div class="skel"></div><div class="skel"></div>':L.length?L.map(s=>`<button class="pick" data-act="caOpenShare" data-c="${esc(s.client)}" data-y="${s.tax_year}"><span><b>${esc(s.client_name||s.client_email)}</b><small>${esc(s.client_email)} · Tax year ${fyLbl(s.tax_year)} · ${fmtD(s.created_at.slice(0,10))}</small></span><span class="mute">Open</span></button>`).join(''):`<div class="empty2"><div class="eic">${ICON.tax}</div><h3>No summaries yet</h3><p class="mute">Share your code ${esc(p.ca_code)} with clients. Their summaries appear here the moment they send them.</p></div>`}</div></div>`;
+  if(!L&&!CAQ?.loading){CAQ={...(CAQ||{}),loading:true};api('/api/me',{action:'ca_inbox'}).then(j=>{CAQ={shares:j.ok?j.shares:[]};if(!j.ok)toast(j.error||'Could not load summaries');if(view()==='clients')renderClients()})}
+}
+function caPitch(){return`<div class="cahero2"><span class="tpill">For chartered accountants</span><h2>Your clients' tax summaries, without the WhatsApp chaos</h2><p>Clients press one button in Kharcha and their investments, insurance, rent, loans and donations for the year arrive here — sorted, totalled and ready to file. Encrypted end to end: only you can open them.</p><ul class="pinc"><li>Unlimited clients</li><li>Old vs new regime estimate for each client</li><li>Save any summary as a PDF</li><li>Kharcha Pro for your own money, included</li></ul><button class="btn pri" data-act="buy" data-plan="ca_monthly">Start the CA plan · ${rs(PR().ca_monthly)}/month</button></div>`}
+function caSummaryHTML(d,forPrint){
+  const C=d.calc;return`<div class="${forPrint?'pdoc':'cas'}">${forPrint?'<div class="ph1"><b>Kharcha</b><span>Client tax summary</span></div>':`<button class="btn sm x noprint" data-act="close">Close</button>`}
+  <p class="lbl">Tax year ${fyLbl(d.ty)} · sent ${fmtD(d.sentAt.slice(0,10))} ${new Date(d.sentAt).getFullYear()}</p><h2>${esc(d.client.name||d.client.email)}</h2><p class="mute">${esc(d.client.email)}${d.regime?` · Says they file under: ${d.regime==='unsure'?'not sure':d.regime+' regime'}`:''}</p>
+  ${C?`<div class="rk">${[['Income',rs(C.inc)],['New regime tax',rs(C.tN)],['Old regime tax',rs(C.tO)],['Old-regime deductions',rs(C.dedO)]].map(([a,b])=>`<div class="rkt"><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="mute small">Client inputs: HRA exemption ${rs(C.hra)}, home loan interest ${rs(C.hl)}, other deductions ${rs(C.ex)}.</p>`:''}
+  ${d.groups.filter(g=>g.total).map(g=>`<h3>${esc(g.name)} <span>${rs(g.total)}${g.lim?` of ${rs(g.lim)}`:''}</span></h3><table class="ctab"><tr><th>Date</th><th>Paid to</th><th>Details</th><th>Amount</th></tr>${g.items.map(i=>`<tr><td>${esc(i.date)}</td><td>${esc(i.to)}</td><td>${esc(i.desc)}</td><td>${m2(i.amt)}</td></tr>`).join('')}${g.man.map(m=>`<tr><td>—</td><td>${esc(m.label)}</td><td>Added by client</td><td>${m2(m.amt)}</td></tr>`).join('')}</table>`).join('')||'<p class="mute">The client sent an empty summary.</p>'}
+  ${forPrint?'<p class="fine">From the client\'s bank statements via Kharcha. Verify against receipts and certificates.</p>':`<div class="dfoot noprint"><button class="btn ghost danger sp" data-act="caDel" data-c="${esc(CAQ?.open?.client||'')}" data-y="${d.ty}">Delete</button><button class="btn pri" data-act="caPdf">Save as PDF</button></div>`}</div>`}
+
+/* ---------- referrals: remember an invite code until signup ---------- */
+try{const r=new URLSearchParams(location.search).get('r');if(r&&/^[A-Za-z0-9]{4,10}$/.test(r)){localStorage.setItem('kh.ref',r.toUpperCase());history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+async function claimRef(){let c=null;try{c=localStorage.getItem('kh.ref')}catch(e){}if(!c||!PROF||PROF.referred_by)return;
+  if(nowMs()-Date.parse(PROF.created_at)>3*864e5){try{localStorage.removeItem('kh.ref')}catch(e){}return}
+  const j=await api('/api/me',{action:'ref_claim',code:c});try{localStorage.removeItem('kh.ref')}catch(e){}
+  if(j.ok&&j.bonusDays){await loadProfile();gate();toast(`A friend invited you, so your free trial is now ${7+j.bonusDays} days.`,[],8000)}}
+
+Object.assign(ACT,{
+  pmode:b=>{PLANMODE=b.dataset.v;rePlans()},
+  acctTab:b=>{ACCT_TAB=b.dataset.t;openAcct()},
+  famPick:()=>{PLANMODE='family';openAcct('plan')},
+  famAccept:async b=>{b.disabled=true;const j=await api('/api/me',{action:'family_accept',owner:b.dataset.o});if(!j.ok){b.disabled=false;toast(j.error||'Could not join');return}GROW=j.state;await loadProfile();gate();renderGrowNote();if(D.open)closeDlg();toast(`You're on ${j.joined?.name||'their'} Family plan. Pro is unlocked.`,[],7000);setTimeout(()=>applyTheme(true),300)},
+  famDecline:async b=>{const j=await api('/api/me',{action:'family_decline',owner:b.dataset.o});if(j.ok){GROW=j.state;renderGrowNote();if($('#acctDlg'))openAcct()}},
+  famCancel:async b=>{const j=await api('/api/me',{action:'family_cancel_invite',email:b.dataset.e});if(j.ok){GROW=j.state;openAcct();toast('Invite cancelled')}else toast(j.error||'Could not cancel')},
+  famRemove:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remove'}},3000);return}const j=await api('/api/me',{action:'family_remove',member_id:b.dataset.id});if(j.ok){GROW=j.state;openAcct();toast('Removed from your Family plan')}else toast(j.error||'Could not remove')},
+  famLeave:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to leave';return}const j=await api('/api/me',{action:'family_leave'});if(j.ok){GROW=j.state;await loadProfile();gate();openAcct();toast('You left the Family plan')}else toast(j.error||'Could not leave')},
+  famWa:()=>window.open('https://wa.me/?text='+encodeURIComponent(`I've added you to my Kharcha Family plan — Pro is free for you. Sign up at ${location.origin}/app with this email address and accept the invitation.`),'_blank','noopener'),
+  refCopy:()=>copyText(refLink(),'Invite link'),
+  refShare:async()=>{try{if(navigator.share){await navigator.share({title:'Kharcha',text:shareText()});return}}catch(e){if(e.name==='AbortError')return}copyText(shareText(),'Invite message')},
+  caOpen:()=>{closeDlg();location.hash='#clients'},
+  caCopy:()=>copyText(PROF?.ca_code||'','CA code'),
+  caRefresh:()=>{CAQ=null;renderClients()},
+  caOpenShare:async b=>{const s=CAQ?.shares?.find(x=>x.client===b.dataset.c&&String(x.tax_year)===b.dataset.y);if(!s)return;try{const d=await caDecrypt(s.blob);CAQ.open={client:s.client,d};openDlg(caSummaryHTML(d));D.classList.add('wide')}catch(e){toast("This summary was sent with an older key and can't be opened. Ask the client to send it again.",[],8000)}},
+  caPdf:()=>{if(CAQ?.open)printDoc(caSummaryHTML(CAQ.open.d,true))},
+  caDel:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}const j=await api('/api/me',{action:'ca_delete',client:b.dataset.c,tax_year:+b.dataset.y});if(j.ok){closeDlg();CAQ=null;renderClients();toast('Summary deleted')}},
+  caWithdraw:async b=>{const j=await api('/api/me',{action:'ca_withdraw',code:b.dataset.c,tax_year:+b.dataset.y});if(j.ok){GROW=j.state;renderTax();toast('Summary withdrawn. Your CA can no longer see it.')}else toast(j.error||'Could not withdraw')},
+});
+Object.assign(CH,{
+  tcalc:el=>{const c=MY().tax.calc||(MY().tax.calc={});c[el.dataset.k]=el.value===''?'':String(Math.max(0,Math.round(+el.value||0)));save();const y=scrollY;renderTax();scrollTo(0,y)}
+});
+document.addEventListener('submit',async e=>{const id=e.target.getAttribute('id');
+  if(id==='famF'){const em=$('#famE').value.trim();const b=e.target.querySelector('.btn');b.disabled=true;const j=await api('/api/me',{action:'family_invite',email:em});b.disabled=false;if(!j.ok){toast(j.error||'Could not send the invite');return}GROW=j.state;openAcct();toast(`Invite ready for ${em}. Tell them to sign up with that email.`,[{label:'Tell them on WhatsApp',fn:ACT.famWa}],9000)}
+  else if(id==='caF'){const code=$('#caCode').value.trim().toUpperCase();if(!/^CA[A-Z0-9]{5}$/.test(code)){toast('A CA code looks like CA7K2P9. Check it with your CA.');return}const b=e.target.querySelector('.btn');b.disabled=true;b.innerHTML='<span class="spin"></span> Checking…';
+    try{const L=await api('/api/me',{action:'ca_lookup',code});if(!L.ok){toast(L.error||'Could not find that CA');return}
+      openDlg(`<h2>Send your tax summary to ${esc(L.name)}?</h2><p class="mute">They'll see the payments listed on this page for tax year ${fyLbl(TY)}${hasTaxPro()&&regimeCalc(taxData(TY)).inc?', your income figures and the regime estimate':''}. Nothing else from your account is shared. You can withdraw it any time.</p><div class="dfoot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn pri" data-act="caSendGo">Encrypt and send</button></div>`);CAQ={...(CAQ||{}),send:{code,pub:L.pub,name:L.name}}}
+    finally{b.disabled=false;b.textContent='Send summary'}}
+  else if(id==='caSetF'){const name=$('#caName').value.trim();const b=e.target.querySelector('.btn');b.disabled=true;b.innerHTML='<span class="spin"></span> Creating your key…';
+    try{const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+      const pubJ=await crypto.subtle.exportKey('jwk',kp.publicKey),priv=await crypto.subtle.exportKey('jwk',kp.privateKey);
+      const j=await api('/api/me',{action:'ca_setup',name,pub:{kty:pubJ.kty,n:pubJ.n,e:pubJ.e},reset:!!PROF?.ca_pub});
+      if(!j.ok){toast(j.error||'Could not set up');return}
+      S.ca={priv,name};await push();await loadProfile();CAQ=null;render();toast(`Your CA code is ${PROF.ca_code}. Share it with your clients.`,[],8000)}
+    catch(err){toast('Could not create your key: '+(err.message||err))}finally{if(b.isConnected){b.disabled=false;b.textContent='Create my CA code'}}}
+});
+ACT.caSendGo=async b=>{const s=CAQ?.send;if(!s)return;b.disabled=true;b.innerHTML='<span class="spin"></span> Encrypting…';
+  try{const blob=await caEncrypt(s.pub,taxPayload());const j=await api('/api/me',{action:'ca_send',code:s.code,tax_year:TY,blob});if(!j.ok){toast(j.error||'Could not send');return}GROW=j.state;closeDlg();renderTax();toast(`Sent to ${s.name}. Only they can open it.`,[],7000)}
+  catch(e){toast('Could not encrypt the summary: '+(e.message||e))}finally{if(b.isConnected){b.disabled=false;b.textContent='Encrypt and send'}}};
+
+/* ================= Kharcha Score ================= */
+const SCOREPARTS=[
+  ['save','Savings rate',30,'Keep at least 30% of what comes in for full marks.'],
+  ['pace','Spending in check',15,'Stay inside your budgets, or at or below your usual monthly spend.'],
+  ['chg','No bank charges',15,'Every fee or penalty costs points. The Savings tab shows how to avoid them.'],
+  ['late','Bills on time',15,'Late fees, bounces and card interest lose all of these points.'],
+  ['subs','Subscriptions reviewed',10,'Review each repeat payment in Savings: keep it or cancel it.'],
+  ['calm','No-spend days',15,'Eight or more days without spending in a month earns full marks.']];
+function scoreFor(ym){
+  const A=monthStats(ym);if(A.n<10)return null;
+  const cur=ym===today().slice(0,7),[y,m]=ym.split('-').map(Number),pts={},why={};
+  // savings rate
+  if(A.inT>0){const r=(A.inT-A.spT)/A.inT;pts.save=r<=0?0:Math.min(30,Math.round(8+r/.3*22));why.save=`You kept ${Math.max(0,Math.round(r*100))}% of money in.`}
+  else{pts.save=15;why.save='No income in this month yet. Import your salary account for a full score.'}
+  // pace vs budgets or usual
+  const bud=Object.entries(S.budgets).filter(([k,v])=>+v>0&&CM[k]&&!CM[k].ex);
+  if(bud.length){const sc=cur?A.dim/Math.max(1,A.upto):1;const ok=bud.filter(([k,v])=>(A.by[k]||0)*sc<=+v).length;pts.pace=Math.round(ok/bud.length*15);why.pace=`${ok} of ${bud.length} budgets on track.`}
+  else{const prev=[1,2,3].map(i=>monthStats(ymd(new Date(y,m-1-i,1)).slice(0,7)).spT).filter(v=>v>0);const avg=prev.length?prev.reduce((a,b)=>a+b,0)/prev.length:0;const proj=cur?A.spT/Math.max(1,A.upto)*A.dim:A.spT;
+    if(!avg){pts.pace=11;why.pace='Set budgets to score this fully.'}else{const r=proj/avg;pts.pace=r<=1?15:r>=1.5?0:Math.round((1.5-r)/.5*15);why.pace=r<=1?`${Math.round((1-r)*100)}% below your usual month.`:`${Math.round((r-1)*100)}% above your usual month.`}}
+  // charges
+  const ch=A.M.filter(t=>chgKind(t)),cT=sumBy(ch,t=>t.amt),bad=ch.filter(t=>['late','int','bounce'].includes(chgKind(t)));
+  pts.chg=cT===0?15:cT<=100?10:cT<=500?5:0;why.chg=cT?`${money(cT)} in ${ch.length} charge${ch.length>1?'s':''}.`:'No bank charges. Nice.';
+  pts.late=bad.length?0:15;why.late=bad.length?`${bad.length} late fee, bounce or interest charge${bad.length>1?'s':''}.`:'No late fees.';
+  const SB=subs();pts.subs=SB.length?Math.round(SB.filter(s=>s.st).length/SB.length*10):10;why.subs=SB.length?`${SB.filter(s=>s.st).length} of ${SB.length} reviewed.`:'No subscriptions to review.';
+  const ns=cur?Math.round(A.noSpend/Math.max(1,A.upto)*A.dim):A.noSpend;pts.calm=Math.min(15,Math.round(ns/8*15));why.calm=`${A.noSpend} no-spend day${A.noSpend===1?'':'s'}${cur?' so far':''}.`;
+  const total=Object.values(pts).reduce((a,b)=>a+b,0);
+  return{ym,total,pts,why,band:total>=80?'Excellent':total>=65?'Good':total>=50?'Okay':'Needs care'};
+}
+function scoreNow(){const td=today().slice(0,7),d=+today().slice(8);const prev=ymd(new Date(+td.slice(0,4),+td.slice(5)-2,1)).slice(0,7);return(d<=7&&scoreFor(prev))||scoreFor(td)||scoreFor(prev)||(()=>{const ms=[...new Set(S.txns.map(t=>t.date.slice(0,7)))].sort();for(let i=ms.length-1;i>=0;i--){const s=scoreFor(ms[i]);if(s)return s}return null})()}
+const scoreColor=t=>t>=80?'var(--pos)':t>=65?'#2fb380':t>=50?'#f59f00':'var(--neg)';
+function ringSVG(v,size=56,w=6){const r=(size-w)/2,c=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--sf2)" stroke-width="${w}"/><circle class="rg" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${scoreColor(v)}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-v/100)}" style="--c:${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`}
+function scoreCard(){const s=scoreNow();if(!s)return'';const[y,m]=s.ym.split('-').map(Number);const p=scoreFor(ymd(new Date(y,m-2,1)).slice(0,7));const d=p?s.total-p.total:0;
+  return`<button class="sc score" data-act="scoreOpen"><div class="scr">${ringSVG(s.total)}<b class="scn">${s.total}</b></div><span class="scx"><small>Kharcha Score · ${MS[m-1]}</small><b>${s.band}</b><span>${p&&d?`${d>0?'↑':'↓'} ${Math.abs(d)} from ${MS[(m+10)%12]}`:'Out of 100'}</span></span></button>`}
+function openScore(){
+  const s=scoreNow();if(!s)return;const[y,m]=s.ym.split('-').map(Number);
+  const hist=[5,4,3,2,1,0].map(i=>scoreFor(ymd(new Date(y,m-1-i,1)).slice(0,7))).filter(Boolean);
+  const tips=SCOREPARTS.map(([k,l,mx,tip])=>({k,l,mx,tip,v:s.pts[k],gap:mx-s.pts[k]})).sort((a,b)=>b.gap-a.gap);
+  openDlg(`<div class="scd"><button class="btn sm x" data-act="close">Close</button><p class="lbl">Kharcha Score · ${ML[m-1]} ${y}</p>
+  <div class="sch"><div class="scr big">${ringSVG(s.total,148,12)}<div class="scn2"><b data-n="${s.total}">0</b><span>${s.band}</span></div></div>
+  <div class="sct"><h2>${s.total>=80?'Your money habits are excellent.':s.total>=65?'Good habits, with room to grow.':s.total>=50?'Okay — a few fixes will lift this fast.':'Some easy wins here.'}</h2><p class="mute">Out of 100, from six habits that grow your savings. It updates as you import statements.</p>${tips[0].gap?`<div class="stip"><b>Quickest win: ${tips[0].l.toLowerCase()}</b><span>${tips[0].tip}</span></div>`:''}</div></div>
+  <div class="sparts">${SCOREPARTS.map(([k,l,mx])=>`<div class="sp"><div class="sph"><b>${l}</b><em>${s.pts[k]}<small>/${mx}</small></em></div><div class="spb"><i style="width:${s.pts[k]/mx*100}%;background:${scoreColor(s.pts[k]/mx*100)}"></i></div><small class="mute">${esc(s.why[k])}</small></div>`).join('')}</div>
+  ${hist.length>1?`<h3 class="ah">Last ${hist.length} months</h3><div class="shist">${hist.map(h=>`<div><i style="height:${h.total}%;background:${scoreColor(h.total)}"></i><b>${h.total}</b><span>${MS[+h.ym.slice(5)-1]}</span></div>`).join('')}</div>`:''}
+  <div class="dfoot"><button class="btn ghost" data-act="close">Close</button><button class="btn pri" data-act="scoreShare">Share my score</button></div></div>`);D.classList.add('wide');
+  const n=$('.scn2 b');if(n){if(noMotion())n.textContent=s.total;else{const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-k,3);n.textContent=Math.round(s.total*e);if(k<1&&n.isConnected)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+}
+async function scoreImage(s){try{await document.fonts?.ready}catch(e){}const c=document.createElement('canvas');c.width=1080;c.height=1080;const g=c.getContext('2d'),F='Geist, system-ui, sans-serif';
+  const gr=g.createLinearGradient(0,0,1080,1080);gr.addColorStop(0,'#141233');gr.addColorStop(1,'#2a1f6b');g.fillStyle=gr;g.fillRect(0,0,1080,1080);
+  const col=s.total>=80?'#4ade80':s.total>=65?'#2fd39a':s.total>=50?'#ffb020':'#ff7a52';g.lineCap='round';g.lineWidth=46;g.strokeStyle='#ffffff1f';g.beginPath();g.arc(540,470,250,0,7);g.stroke();
+  g.strokeStyle=col;g.beginPath();g.arc(540,470,250,-Math.PI/2,-Math.PI/2+Math.PI*2*s.total/100);g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.font=`700 200px ${F}`;g.fillText(String(s.total),540,540);g.font=`600 44px ${F}`;g.globalAlpha=.85;g.fillText(s.band,540,610);g.globalAlpha=1;
+  g.font=`700 52px ${F}`;g.fillText('My Kharcha Score',540,860);g.font=`500 32px ${F}`;g.globalAlpha=.75;g.fillText(`${ML[+s.ym.slice(5)-1]} ${s.ym.slice(0,4)} · What's yours? ${location.host}`,540,920);return c}
+
+/* ================= installable app ================= */
+let DEFERRED=null,INSTALLED=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFERRED=e;renderGrowNote()});
+addEventListener('appinstalled',()=>{INSTALLED=true;DEFERRED=null;toast('Kharcha is installed. Open it from your home screen.')});
+function installHint(){return INSTALLED?'Kharcha is on this device.':DEFERRED?'Open Kharcha from your home screen like any app, even offline.':isIOS?'In Safari, tap Share, then Add to Home Screen.':'Use your browser menu: Install app or Add to Home screen.'}
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')try{navigator.serviceWorker?.register('/sw.js').catch(()=>{})}catch(e){}
+
+Object.assign(ACT,{
+  scoreOpen:()=>openScore(),
+  scoreShare:async()=>{const s=scoreNow();if(!s)return;const c=await scoreImage(s);const b=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([b],'kharcha-score.png',{type:'image/png'});
+    try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'My Kharcha Score',text:`My Kharcha Score is ${s.total}. What's yours?`});return}}catch(e){if(e.name==='AbortError')return}download('Kharcha score.png',b,'image/png');toast('Image saved. Share it from your photos or downloads.')},
+  install:async()=>{if(DEFERRED){DEFERRED.prompt();const r=await DEFERRED.userChoice.catch(()=>null);DEFERRED=null;renderGrowNote();if(D.open&&$('#acctDlg'))openAcct();return}
+    openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Install Kharcha</h2>${isIOS?`<ol class="isteps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button at the bottom of the screen.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`:`<ol class="isteps"><li>Open your browser menu (⋮ or ⋯).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Kharcha opens from your home screen in its own window.</li></ol>`}<p class="mute small">No app store needed, and it updates itself.</p>`)},
+  installHide:()=>{try{localStorage.setItem('kh.noinst','1')}catch(e){}renderGrowNote()}
+});
+
+function moveTab(){const t=$('.tabs');if(!t)return;let k=t.querySelector('.tind');if(!k){k=document.createElement('span');k.className='tind';k.setAttribute('aria-hidden','true');t.prepend(k)}
+  const a=t.querySelector('a[aria-current=page]');if(!a||!a.offsetWidth){t.classList.remove('ind');return}
+  const first=!t.classList.contains('ind');if(first)k.style.transition='none';k.style.left=a.offsetLeft+'px';k.style.width=a.offsetWidth+'px';t.classList.add('ind');if(first){void k.offsetWidth;k.style.transition=''}
+  if(t.scrollWidth>t.clientWidth){const x=a.offsetLeft-(t.clientWidth-a.offsetWidth)/2;t.scrollTo({left:x,behavior:noMotion()?'auto':'smooth'})}}
+addEventListener('resize',()=>{clearTimeout(moveTab._t);moveTab._t=setTimeout(moveTab,120)});
+document.fonts?.ready?.then(()=>moveTab());
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>moveTab());$$('.tabs a').forEach(x=>ro.observe(x))}
+function afterBuy(plan){
+  if(plan==='taxpro'){toast('Tax Pro is unlocked for a year.',[],6000);if(view()!=='tax')location.hash='#tax';else render();return}
+  if(plan==='ca_monthly'){toast('Your CA plan is active. Set up your client inbox.',[],6000);location.hash='#clients';render();return}
+  if(plan.startsWith('family')){setTimeout(()=>applyTheme(true),250);setTimeout(()=>{if(!WR)openAcct('family')},4800);return}
+  setTimeout(()=>applyTheme(true),250);
+}
 
 /* ---------- accounts, trial & billing ---------- */
 let SBC=null,CFG=null,USER=null,PROF=null,syncT=null,AMODE='signup',starting=false,PW=null,ROW=null,LOCKMSG='',LMODE='unlock';
@@ -1937,7 +2327,7 @@ const dShort=iso=>iso?fmtD(ymd(new Date(iso))):'—';
 function paidLive(p=PROF){return!!p&&['active','authenticated'].includes(p.sub_status)&&(!p.current_period_end||Date.parse(p.current_period_end)>nowMs())}
 function hasAccess(p=PROF){return!!p&&(p.is_admin||Date.parse(p.trial_ends_at)>nowMs()||(!!p.comp_until&&Date.parse(p.comp_until)>nowMs())||paidLive(p))}
 const trialDays=()=>PROF?Math.ceil((Date.parse(PROF.trial_ends_at)-nowMs())/864e5):0;
-function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=trialDays();return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
+function planStatus(){const p=PROF;if(!p)return'Account';const pl=planLabel(p);if(pl)return pl;if(p.is_admin)return'Admin';const d=trialDays();return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
 const isPro=(p=PROF)=>paidLive(p)||(!!p?.comp_until&&Date.parse(p.comp_until)>nowMs());
 function proWelcome(){
   const until=PROF?.current_period_end||PROF?.comp_until;
@@ -1960,7 +2350,6 @@ function applyTheme(celebrate=false){
 function paintAcct(){$('#pill').textContent=planStatus();const n=(PROF?.name||USER?.email||'?').trim();$('#avatar').textContent=n[0]?.toUpperCase()||'?';applyTheme()}
 async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};paintAcct()}
 const TESTPAY=()=>String(CFG?.razorpayKeyId||'').startsWith('rzp_test_');
-function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return(TESTPAY()?'<p class="testpay"><b>Test mode.</b> Payments are simulated by Razorpay: no real money is charged, and UPI requests approve themselves after a few seconds.</p>':'')+`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
 function gate(){
   const ok=hasAccess();$('#pay').hidden=ok||!USER||!$('#lock').hidden;if(!ok&&USER)$('#plans').innerHTML=plansHTML();
   const d=trialDays(),p=PROF;const show=USER&&p&&!p.is_admin&&!paidLive(p)&&!(p.comp_until&&Date.parse(p.comp_until)>nowMs())&&d>0&&d<=3;
@@ -2018,7 +2407,7 @@ async function openData(pw){
 function opened(){
   LOCKMSG='';$('#lock').hidden=true;refreshCM();
   {const[f,to]=range();if(S.txns.length&&!S.txns.some(t=>t.date>=f&&t.date<=to))F.preset='all'}
-  render();gate();setSync('Saved');SBC.rpc('touch').then(()=>{},()=>{});
+  render();gate();setSync('Saved');SBC.rpc('touch').then(()=>{},()=>{});loadGrow().then(claimRef);
 }
 
 /* lock screen: unlock / set up / recover / start fresh */
@@ -2067,25 +2456,13 @@ async function buy(plan,b){
     if(!j.ok){toast(j.error||'Could not start the payment');return}
     closeDlg();                       // the account popup would otherwise sit on top of Razorpay
     $('#pay').hidden=true;            // hide the paywall while Razorpay is open
-    const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:(TESTPAY()?'TEST MODE · ':'')+(plan==='yearly'?'Pro for 1 year':'Pro for 1 month'),prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
-      handler:async r=>{const ct=toast('Confirming your payment…',[],30000);const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});ct.remove();if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();setTimeout(()=>applyTheme(true),250)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
+    const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:(TESTPAY()?'TEST MODE · ':'')+(j.description||'Kharcha Pro'),prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
+      handler:async r=>{const ct=toast('Confirming your payment…',[],30000);const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});ct.remove();if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();loadGrow();afterBuy(plan)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
       modal:{ondismiss:()=>{gate();toast('Payment cancelled. You have not been charged.')}}});
     rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')+'. You have not been charged.',[],9000));
     rz.open();
   }catch(e){gate();toast('Could not open the payment window: '+(e.message||e))}
   finally{paying=false;$$('[data-act=buy]').forEach(x=>x.disabled=false);if(b&&b.isConnected)b.textContent=label}
-}
-function openAcct(){
-  const p=PROF||{};const pl=paidLive(p);const inTrial=Date.parse(p.trial_ends_at)>nowMs();let st;
-  if(pl&&!p.sub_id)st=`${p.plan==='yearly'?'Yearly':'Monthly'} plan · Pro until ${dShort(p.current_period_end)}. Buy again any time to add more time.`;
-  else if(pl)st=`${p.plan==='yearly'?'Yearly':'Monthly'} plan · ${p.cancel_at_period_end?'cancelled, Pro until':'renews on'} ${dShort(p.current_period_end)}.`;
-  else if(p.comp_until&&Date.parse(p.comp_until)>nowMs())st=`Free access until ${dShort(p.comp_until)}.`;
-  else st=inTrial?`Free trial ends on ${dShort(p.trial_ends_at)}.`:'Your free trial has ended.';
-  openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Your account</h2><p class="mute" style="margin:0">${esc(p.name?p.name+' · ':'')}${esc(USER?.email)}</p>
-  <div class="isum"><div><b style="font-size:20px">${esc(planStatus())}</b><span>${esc(st)}</span></div></div>
-  ${pl&&p.sub_id?'':`<h3 style="margin:18px 0 12px">${pl?'Add more time':'Upgrade to Pro'}</h3><div class="plans">${plansHTML()}</div><p class="mute" style="font-size:14px;margin:12px 0 0">${inTrial?'Paying now adds the time after your trial. ':''}UPI, cards and net banking via Razorpay. Nothing renews automatically.</p>`}
-  <div class="sec"><span class="lockic" aria-hidden="true"></span><div><b>End-to-end encrypted</b><span>Your transactions are locked with a key only you hold. Not even the Kharcha team can read them.</span></div><button class="btn sm" data-act="newRc">New recovery code</button></div>
-  <div class="dfoot" style="margin-top:16px">${p.is_admin?'<a class="btn ghost sp" href="/admin">Admin panel</a>':''}${pl&&p.sub_id&&!p.cancel_at_period_end?'<button class="btn ghost" data-act="cancelSub">Cancel subscription</button>':''}<button class="btn ghost danger" data-act="delacct">Delete account</button><button class="btn" data-act="signout">Sign out</button></div>`);
 }
 function showAuth(m){
   AMODE=m||AMODE;$('#auth').hidden=false;hideBoot();

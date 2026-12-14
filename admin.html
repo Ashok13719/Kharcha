@@ -92,13 +92,14 @@ const fd=iso=>{if(!iso)return'—';const d=new Date(iso);return d.getDate()+' '+
 const ago=iso=>{if(!iso)return'never';const m=(Date.now()-Date.parse(iso))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const lday=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-let SBC,D={users:[],payments:[],prices:{monthly:49,yearly:399}},LIM=100;
+let SBC,D={users:[],payments:[],prices:{monthly:49,yearly:399,family_monthly:99,family_yearly:799,lifetime:999,taxpro:199,ca_monthly:499}},LIM=100;
+const PLN={monthly:'Monthly',yearly:'Yearly',family_monthly:'Family monthly',family_yearly:'Family yearly',lifetime:'Lifetime',taxpro:'Tax Pro',ca_monthly:'CA plan'};
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4000)}
 async function api(body){const tok=(await SBC.auth.getSession()).data.session?.access_token||'';const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,...j}}
 const now=()=>Date.now(),fut=x=>x&&Date.parse(x)>now();
 function status(u){
-  if(['active','authenticated'].includes(u.sub_status)&&(!u.current_period_end||fut(u.current_period_end)))return{k:'paid',l:u.sub_status==='authenticated'?'Paid · starts after trial':(u.cancel_at_period_end?'Paid · cancelling':'Paid '+(u.plan||'')),until:u.current_period_end||u.trial_ends_at};
-  if(fut(u.comp_until))return{k:'gift',l:'Gifted',until:u.comp_until};
+  if(['active','authenticated'].includes(u.sub_status)&&(!u.current_period_end||fut(u.current_period_end)))return{k:'paid',l:u.sub_status==='authenticated'?'Paid · starts after trial':(u.cancel_at_period_end?'Paid · cancelling':u.plan==='lifetime'?'Lifetime':'Paid · '+(PLN[u.plan]||u.plan||'')),until:u.plan==='lifetime'?null:u.current_period_end||u.trial_ends_at};
+  if(fut(u.comp_until))return{k:'gift',l:u.family_owner?'Family member':fut(u.ca_until)?'CA plan':'Gifted',until:u.comp_until};
   if(fut(u.trial_ends_at))return{k:'trial',l:'Trial · '+Math.ceil((Date.parse(u.trial_ends_at)-now())/864e5)+'d left',until:u.trial_ends_at};
   if(['cancelled','halted','pending','completed'].includes(u.sub_status))return{k:'churn',l:u.sub_status==='halted'||u.sub_status==='pending'?'Payment failed':'Cancelled',until:u.current_period_end};
   return{k:'exp',l:'Trial ended',until:u.trial_ends_at};
@@ -108,7 +109,7 @@ function render(){
   const U=D.users,P=D.payments,pr=D.prices;const S=U.map(u=>({u,s:status(u)}));
   const paidIds=new Set(P.filter(p=>p.status==='captured').map(p=>p.user_id));
   const live=S.filter(x=>x.s.k==='paid'&&x.u.sub_status==='active');
-  const mrr=live.reduce((a,x)=>a+(x.u.plan==='yearly'?pr.yearly/12:pr.monthly),0);
+  const mrr=live.reduce((a,x)=>a+({yearly:pr.yearly/12,family_yearly:pr.family_yearly/12,family_monthly:pr.family_monthly,lifetime:0}[x.u.plan]??pr.monthly),0)+U.filter(u=>fut(u.ca_until)).length*pr.ca_monthly;
   const cnt=k=>S.filter(x=>x.s.k===k).length;
   const ended=U.filter(u=>!fut(u.trial_ends_at)||paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status));
   const conv=ended.length?ended.filter(u=>paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status)).length/ended.length:0;
@@ -119,7 +120,7 @@ function render(){
   $('#sub').textContent=`${U.length.toLocaleString('en-IN')} users · updated ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
   $('#mrr').innerHTML=`${inr(mrr)}<em>/mo</em>`;
   $('#arr').textContent=`${inr(mrr*12)} a year at today's run-rate · ${live.length} paying subscriber${live.length===1?'':'s'}`;
-  $('#kp').innerHTML=[['Paying now',live.length],['Subscribed, trial running',S.filter(x=>x.s.k==='paid'&&x.u.sub_status==='authenticated').length],['In free trial',cnt('trial')],['Trial → paid',Math.round(conv*100)+'%'],['Collected (30 days)',inr(rev30)],['Collected all time',inr(rev)],['Sign-ups this week',wk],['Active this week',act7],['Churned',cnt('churn')]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#kp').innerHTML=[['Paying now',live.length],['Subscribed, trial running',S.filter(x=>x.s.k==='paid'&&x.u.sub_status==='authenticated').length],['In free trial',cnt('trial')],['Trial → paid',Math.round(conv*100)+'%'],['Collected (30 days)',inr(rev30)],['Collected all time',inr(rev)],['Sign-ups this week',wk],['Active this week',act7],['Churned',cnt('churn')],['Family plans',live.filter(x=>String(x.u.plan).startsWith('family')).length+' · '+U.filter(u=>u.family_owner).length+' members'],['Lifetime sold',U.filter(u=>u.plan==='lifetime').length+' of 500'],['Tax Pro bought',cap.filter(p=>p.plan==='taxpro').length],['CAs active',U.filter(u=>fut(u.ca_until)).length],['Joined by referral',U.filter(u=>u.referred_by).length+' · '+U.filter(u=>u.ref_rewarded).length+' paid']].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=lday(d);const us=U.filter(u=>lday(new Date(u.created_at))===k);days.push({v:us.length,a:us.some(u=>paidIds.has(u.id)||u.sub_status==='active'),lab:d.getDate()+' '+MS[d.getMonth()],t:`${fd(d)}: ${us.length} sign-ups`})}
   bars($('#sign'),days,v=>v);
   const mo={};cap.forEach(p=>{const k=p.created_at.slice(0,7);mo[k]=(mo[k]||0)+ +p.amount});const mk=[];for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=lday(d).slice(0,7);mk.push({v:mo[k]||0,a:i===0,lab:MS[d.getMonth()],t:`${MS[d.getMonth()]} ${d.getFullYear()}: ${inr(mo[k]||0)}`})}
@@ -127,7 +128,7 @@ function render(){
   const fn=[['Signed up',U.length,''],['Came back after day 1',U.filter(u=>u.last_seen_at&&Date.parse(u.last_seen_at)-Date.parse(u.created_at)>864e5).length,''],['Trial ended',ended.length,''],['Ever paid',U.filter(u=>paidIds.has(u.id)||['active','authenticated'].includes(u.sub_status)).length,'a'],['Paying now',live.length,'a']];
   $('#fun').innerHTML=fn.map(([l,v,c])=>`<div class="r"><span>${l}</span><div class="t"><i class="${c}" style="width:${U.length?v/U.length*100:0}%"></i></div><b>${v}</b></div>`).join('');
   const em=Object.fromEntries(U.map(u=>[u.id,u.email]));
-  $('#pays').innerHTML=P.slice(0,12).map(p=>`<tr><td>${fd(p.created_at)}</td><td>${esc(em[p.user_id]||'deleted user')}</td><td>${esc(p.status)}</td><td style="text-align:right;font-weight:600">${inr(p.amount)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mute)">No payments yet.</td></tr>';
+  $('#pays').innerHTML=P.slice(0,12).map(p=>`<tr><td>${fd(p.created_at)}</td><td>${esc(em[p.user_id]||'deleted user')}</td><td>${esc(PLN[p.plan]||'')} ${esc(p.status)}</td><td style="text-align:right;font-weight:600">${inr(p.amount)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:var(--mute)">No payments yet.</td></tr>';
   renderUsers(S);
 }
 function renderUsers(S){

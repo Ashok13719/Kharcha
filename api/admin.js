@@ -13,8 +13,8 @@ export default route(async (req, res) => {
   const { action, user_id, days = 7, value } = await jsonBody(req);
 
   if (action === 'list') {
-    const users = await sb('/rest/v1/profiles?select=id,email,name,created_at,trial_ends_at,comp_until,plan,sub_id,sub_status,current_period_end,cancel_at_period_end,is_admin,last_seen_at&order=created_at.desc&limit=10000');
-    const payments = await sb('/rest/v1/payments?select=id,user_id,razorpay_payment_id,amount,currency,status,created_at&order=created_at.desc&limit=5000');
+    const users = (await sb('/rest/v1/profiles?select=*&order=created_at.desc&limit=10000')).map(({ ca_pub, ...x }) => x);
+    const payments = await sb('/rest/v1/payments?select=*&order=created_at.desc&limit=5000');
     return send(res, 200, { users, payments, prices: prices(), now: new Date().toISOString() });
   }
 

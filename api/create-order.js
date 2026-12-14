@@ -1,20 +1,27 @@
 // Razorpay Standard Checkout, step 1: create an order for a one-time payment.
 // The amount is decided here from the plan, never taken from the browser.
-import { env, send, jsonBody, currentUser, getProfile, rzp, prices, route } from './_lib.js';
-
-const DAYS = { monthly: 30, yearly: 365 };
+import { env, send, jsonBody, currentUser, getProfile, rzp, prices, PLANS, lifetimeLeft, live, route } from './_lib.js';
 
 export default route(async (req, res) => {
   const u = await currentUser(req);
   if (!u) return send(res, 401, { error: 'Please sign in again.' });
 
   const { plan } = await jsonBody(req);
-  if (!DAYS[plan]) return send(res, 400, { error: 'Choose the monthly or yearly plan.' });
+  const P = PLANS[plan];
+  if (!P) return send(res, 400, { error: 'Choose a plan.' });
 
   const amount = Math.round(prices()[plan] * 100);               // rupees → paise
   if (!Number.isInteger(amount) || amount < 100) return send(res, 400, { error: 'Amount must be at least ₹1.' });
 
   const p = await getProfile(u.id);
+  const lifetime = p?.plan === 'lifetime' && live(p.current_period_end);
+  if (lifetime && (P.days || P.lifetime) && !P.ca) return send(res, 400, { error: 'You already have Kharcha Pro for life. Nothing more to pay.' });
+  if (P.addon && (lifetime || (['yearly', 'family_yearly'].includes(p?.plan) && live(p?.current_period_end)))) return send(res, 400, { error: 'Tax Pro is already included in your plan.' });
+  if (P.lifetime) {
+    const left = await lifetimeLeft();
+    if (left === 0) return send(res, 410, { error: 'The Lifetime deal has sold out. The yearly plan is the next best value.' });
+  }
+
   try {
     const order = await rzp('/orders', {
       method: 'POST',
@@ -33,6 +40,7 @@ export default route(async (req, res) => {
       email: u.email,
       name: p?.name || '',
       plan,
+      description: P.name,
     });
   } catch (e) {
     console.error('create-order', e);
