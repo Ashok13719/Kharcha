@@ -564,7 +564,7 @@ let seq=0;const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random
 let KEY='kharcha.v1';
 
 /* ---------- categories & rules ---------- */
-const DEF_CATS=[['food','Food & dining','#f59f00','exp'],['groc','Groceries','#2f9e44','exp'],['trans','Transport','#1971c2','exp'],['fuel','Fuel','#7c5c3b','exp'],['shop','Shopping','#d6336c','exp'],['bills','Bills & utilities','#0c8599','exp'],['rent','Rent & housing','#5f3dc4','exp'],['subs','Subscriptions','#ae3ec9','exp'],['ent','Entertainment','#3bc9db','exp'],['health','Health & fitness','#e03131','exp'],['edu','Education','#5c940d','exp'],['travel','Travel','#4dabf7','exp'],['emi','EMI & loans','#495057','exp'],['cash','Cash withdrawal','#a9734d','exp'],['fees','Fees & charges','#862e9c','exp'],['other','Uncategorized','#9aa1a9','exp'],['invest','Investments','#2b8a3e','exp',1],['xfer','Transfers & card payments','#adb5bd','exp',1],['salary','Salary','#2f9e44','inc'],['refund','Refunds & cashback','#74b816','inc'],['interest','Interest & dividends','#0ca678','inc'],['oinc','Other income','#66a80f','inc']];
+const DEF_CATS=[['food','Food & dining','#f59f00','exp'],['groc','Groceries','#2f9e44','exp'],['trans','Transport','#1971c2','exp'],['fuel','Fuel','#7c5c3b','exp'],['shop','Shopping','#d6336c','exp'],['bills','Bills & utilities','#0c8599','exp'],['rent','Rent & housing','#5f3dc4','exp'],['subs','Subscriptions','#ae3ec9','exp'],['ent','Entertainment','#3bc9db','exp'],['health','Health & fitness','#e03131','exp'],['edu','Education','#5c940d','exp'],['travel','Travel','#4dabf7','exp'],['emi','EMI & loans','#495057','exp'],['cash','Cash withdrawal','#a9734d','exp'],['fees','Fees & charges','#862e9c','exp'],['p2p','Sent to people','#e599f7','exp'],['other','Uncategorized','#9aa1a9','exp'],['invest','Investments','#2b8a3e','exp',1],['xfer','Transfers & card payments','#adb5bd','exp',1],['salary','Salary','#2f9e44','inc'],['refund','Refunds & cashback','#74b816','inc'],['interest','Interest & dividends','#0ca678','inc'],['oinc','Other income','#66a80f','inc']];
 const BR=[
 ['fees','interest charged|finance charge|late fee|late payment|annual fee|penalty|bounce charge|sms charges|sms alert|gst on|service charge|processing fee|charges'],
 ['salary','salary|payroll|sal cr|stipend'],
@@ -610,8 +610,19 @@ function classify(desc,type){
   for(const r of S.rules){if(low.includes(r.k)){c=r.c;break}}
   const m=kw&&!GEN.has(kw)?(BRAND[kw]||title(kw)):extract(desc||'');
   if(type==='credit'){if(!c)c='oinc';else if(CM[c]?.kind!=='inc')c=c==='xfer'?'xfer':['invest','cash','emi','rent','bills','fees','other'].includes(c)?'oinc':'refund'}
-  else{if(!c||CM[c]?.kind==='inc')c='other'}
+  else{if(!c||CM[c]?.kind==='inc')c=upiGuess(low,m)||'other'}
   return{c:CM[c]?c:(type==='credit'?'oinc':'other'),m};
+}
+// UPI payments that match no brand: small shops by business words, otherwise a person's name -> "Sent to people"
+const BIZ=[['food',/\b(hotel|bhavan|restaurant|mess|tiffin|bakery|bakers|sweets|cafe|tea|juice|biryani|dhaba|canteen|foods?|kitchen|eats)\b/],['groc',/\b(stores?|mart|kirana|provisions?|super ?market|general|vegetables?|fruits?|dairy|milk|grocer(y|ies))\b/],['health',/\b(medicals?|pharma(cy)?|chemists?|clinic|hospital|diagnostics?|dental|labs?)\b/],['fuel',/\b(petroleum|fuels?|filling|petrol|bunk)\b/],['shop',/\b(traders|enterprises?|agenc(y|ies)|textiles?|garments|fashions?|electronics|mobiles?|footwear|collections?|boutique|jewell?ers?)\b/],['trans',/\b(travels|transport|auto|cabs?|taxi)\b/],['bills',/\b(electric(al)?s?|telecom|broadband|gas)\b/]];
+function upiGuess(low,m){
+  if(!/\bupi\b|upi[-\/]/.test(low))return null;
+  const n=String(m||'').toLowerCase();
+  for(const[c,re]of BIZ)if(re.test(n)||re.test(low))return c;
+  const w=n.split(/\s+/).filter(Boolean);
+  if(/paytmqr|bharatpe|q\d{5,}@|\.rzp@|gpay-\d|@ptys|mswipe|pinelabs/.test(low))return null;  // shop QR codes, not people
+  if(w.length>=2&&w.length<=4&&w.every(x=>/^[a-z.]{2,}$/.test(x))&&!/\b(pvt|ltd|limited|llp|india|private|payments?|services?|solutions|technologies|bank)\b/.test(n))return 'p2p';
+  return null;
 }
 function mk(o){
   const t={id:uid(),date:o.date,desc:String(o.desc||'').replace(/\s+/g,' ').trim()||'Transaction',amt:Math.round(Math.abs(+o.amt||0)*100)/100,type:o.type==='credit'?'credit':'debit',acct:o.acct||'Main account',tags:o.tags||[],note:o.note||'',share:o.share??1,splitWith:o.splitWith||'',settled:false,feel:o.feel||''};
@@ -703,7 +714,7 @@ function span(L){
 function periodLabel(){const P={'this-month':'this month','last-month':'last month','30d':'in the last 30 days','90d':'in the last 90 days','ytd':'this year','12m':'in the last 12 months','all':'across all time'};if(P[F.preset])return P[F.preset];const{f,t}=span([]);return fmtD(f)+' – '+fmtD(t)}
 
 /* smart search: "food over 500 last month" */
-const SYN={food:['food','dining','eating out','restaurants','restaurant','takeaway'],groc:['groceries','grocery'],trans:['transport','cab','cabs','taxi','commute','rides'],fuel:['fuel','petrol','diesel'],shop:['shopping'],bills:['bills','utilities','utility'],rent:['rent','housing'],subs:['subscriptions','subscription','subs'],ent:['entertainment','movies'],health:['health','medical','fitness','pharmacy','medicines'],edu:['education','courses','course'],travel:['travel','flights','trips','hotels'],emi:['emi','emis','loans','loan'],cash:['cash','atm'],fees:['fees','charges'],other:['uncategorized','uncategorised'],invest:['investments','investment','sip','sips'],xfer:['transfers','transfer'],salary:['salary'],refund:['refunds','refund','cashback'],interest:['interest','dividends']};
+const SYN={food:['food','dining','eating out','restaurants','restaurant','takeaway'],groc:['groceries','grocery'],trans:['transport','cab','cabs','taxi','commute','rides'],fuel:['fuel','petrol','diesel'],shop:['shopping'],bills:['bills','utilities','utility'],rent:['rent','housing'],subs:['subscriptions','subscription','subs'],ent:['entertainment','movies'],health:['health','medical','fitness','pharmacy','medicines'],edu:['education','courses','course'],travel:['travel','flights','trips','hotels'],emi:['emi','emis','loans','loan'],cash:['cash','atm'],fees:['fees','charges'],other:['uncategorized','uncategorised'],p2p:['people','friends','sent to people','p2p'],invest:['investments','investment','sip','sips'],xfer:['transfers','transfer'],salary:['salary'],refund:['refunds','refund','cashback'],interest:['interest','dividends']};
 function smart(s){
   let t=' '+s.toLowerCase().replace(/₹|rs\.?(?=\s*\d)|inr/g,' ')+' ';const out={},lab=[];
   const N='(\\d[\\d,]*(?:\\.\\d+)?)\\s*(k|l|lakh)?\\b';const n=(a,k)=>parseFloat(a.replace(/,/g,''))*(k==='k'?1e3:k?1e5:1);let m;
@@ -733,7 +744,7 @@ function toast(msg,acts=[],ms=5000){const el=document.createElement('div');el.cl
 const D=$('#dlg');
 function openDlg(h){D.innerHTML=`<div class="dl">${h}</div>`;if(!D.open){try{D.showModal()}catch(e){D.setAttribute('open','')}}}
 function closeDlg(){try{D.close()}catch(e){D.removeAttribute('open')}}
-D.addEventListener('close',()=>{if(IMP){IMP=null;nextQ()}});
+D.addEventListener('close',()=>{if(D.open)return;if(IMP&&!IMP.busy){IMP=null;nextQ()}});
 async function copyText(s,label){try{await navigator.clipboard.writeText(s);toast(label+' copied to the clipboard')}catch(e){openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>${esc(label)}</h2><p class="mute">Copying was blocked here. Select all of the text below and copy it.</p><textarea readonly id="copyTa" style="min-height:260px">${esc(s)}</textarea>`);const ta=$('#copyTa');ta.focus();ta.select()}}
 
 /* ---------- rendering ---------- */
@@ -965,7 +976,7 @@ function renderManage(L){
 function openEdit(id){
   const t=id?byId(id):null;const accts=[...new Set(S.txns.map(x=>x.acct))];
   openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>${t?'Edit transaction':'Add a transaction'}</h2>
-  <form id="ef"><input type="hidden" name="id" value="${t?t.id:''}"><div class="fg">
+  <form id="ef"><input type="hidden" name="tid" value="${t?t.id:''}"><div class="fg">
     <label>Date<input type="date" name="date" required value="${t?t.date:today()}"></label>
     <label>Amount<input type="number" name="amt" step="0.01" min="0" inputmode="decimal" required value="${t?t.amt:''}" placeholder="0"></label>
     <label class="w2">Description<input name="desc" required value="${t?esc(t.desc):''}" placeholder="e.g. Dinner at Saravana Bhavan"></label>
@@ -984,7 +995,7 @@ function openEdit(id){
   <div class="dfoot">${t?`<button type="button" class="btn danger sp" data-act="delone" data-id="${t.id}">Delete</button>`:''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn pri">${t?'Save':'Add transaction'}</button></div></form>`);
 }
 function saveEdit(form){
-  const fd=new FormData(form);const id=fd.get('id');const o={date:fd.get('date'),desc:String(fd.get('desc')||'').trim(),amt:+fd.get('amt'),type:fd.get('type'),acct:String(fd.get('acct')||'').trim()||'Cash'};
+  const fd=new FormData(form);const id=fd.get('tid');const o={date:fd.get('date'),desc:String(fd.get('desc')||'').trim(),amt:+fd.get('amt'),type:fd.get('type'),acct:String(fd.get('acct')||'').trim()||'Cash'};
   if(!o.date||!(o.amt>0)){toast('Add a date and an amount above zero');return}
   snap();let t=id?byId(id):null;
   if(!t){t=mk(o);S.txns.push(t);S.sample=S.sample&&true}else{const dch=t.desc!==o.desc||t.type!==o.type;Object.assign(t,o,{amt:Math.round(o.amt*100)/100});if(dch&&!t.man){const r=classify(t.desc,t.type);t.cat=r.c;t.merchant=r.m}}
@@ -1160,6 +1171,7 @@ function renderImp(){
   <div class="dfoot" style="margin-top:14px"><button class="btn ghost" data-act="close">Cancel</button><button class="btn pri" data-act="idoit"${fresh.length?'':' disabled'}>Import ${fresh.length} transaction${fresh.length===1?'':'s'}</button></div>`);
 }
 function doImport(){
+  if(!IMP||IMP.kind==='pw'){toast('That import expired. Please choose the file again.');closeDlg();return}
   const raw=impRaw();snap();if(IMP.replace&&S.sample){S.txns=[];S.sample=false}
   const keys=new Set(S.txns.map(key));const add=raw.map(o=>mk({...o,acct:IMP.acct})).filter(t=>!keys.has(key(t)));
   S.txns.push(...add);save();
@@ -1246,7 +1258,7 @@ document.addEventListener('input',e=>{
 });
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qT);applySmart(e.target.value);e.target.blur()}if(e.key==='Escape'){e.target.value='';F.q='';render()}});
 document.addEventListener('submit',e=>{
-  e.preventDefault();const id=e.target.id;
+  e.preventDefault();const id=e.target.getAttribute('id');
   if(id==='ef')saveEdit(e.target);
   else if(id==='authF')authSubmit();
   else if(id==='lockF')lockSubmit();
@@ -1255,7 +1267,7 @@ document.addEventListener('submit',e=>{
   else if(id==='newRule'){const k=$('#nrKw').value.trim().toLowerCase(),c=$('#nrCat').value;if(!k)return;snap();addRule(k,c);let n=0;S.txns.forEach(t=>{if((t.desc+' '+t.merchant).toLowerCase().includes(k)&&(CM[c].kind==='inc')===(t.type==='credit')){t.cat=c;t.man=true;n++}});save();render();toast(`Rule added. ${n} existing transaction${n===1?'':'s'} updated.`,[U])}
   else if(id==='pastef'){const txt=$('#pasteTa').value;if(!txt.trim())return;closeDlg();const tab=(txt.match(/\t/g)||[]).length>txt.split('\n').length;const rows=parseCSV(txt,tab?'\t':undefined);const lt=parseLines(txt.split(/\r?\n/));if(!tab&&lt.length>=3&&findHeader(rows)<0)startLines('Pasted rows',lt);else startRows('Pasted rows',rows)}
   else if(id==='restf'){try{const j=JSON.parse($('#restTa').value);if(!Array.isArray(j.txns))throw 0;snap();Object.assign(S,{cats:defCats(),rules:[],budgets:{},set:{cur:'₹'}},j);save();closeDlg();render();toast(`Restored ${S.txns.length} transactions`,[U])}catch(err){toast("That doesn't look like a Kharcha backup")}}
-  else if(id==='pwf'){const pw=$('#pdfpw').value;const p=PWBUF;IMP=null;closeDlg();IMP={kind:'pw'};PWBUF=p;pdfOpen(p.name,p.buf,pw).catch(er=>{IMP=null;toast('Could not open the PDF: '+(er.message||er))})}
+  else if(id==='pwf'){const pw=$('#pdfpw').value;const p=PWBUF;IMP={kind:'pw',busy:true};closeDlg();PWBUF=p;pdfOpen(p.name,p.buf,pw).catch(er=>{IMP=null;toast('Could not open the PDF: '+(er.message||er));nextQ()})}
 });
 $('#file').addEventListener('change',e=>{handleFiles([...e.target.files]);e.target.value=''});
 let dc=0;
