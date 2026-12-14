@@ -1126,20 +1126,25 @@ async function push(){
   if(error){setSync('Not saved');if(error.code==='42501'){await loadProfile();gate()}else toast('Could not save to your account: '+error.message,[{label:'Retry',fn:push}]);return}
   setSync('Saved');
 }
+let paying=false;
 async function buy(plan,b){
+  if(paying)return;
   if(!CFG?.razorpayKeyId){toast('Payments are not switched on yet. Please try again soon.');return}
-  if(b)b.disabled=true;
+  paying=true;const label=b?b.textContent:'';
+  $$('[data-act=buy]').forEach(x=>x.disabled=true);
+  if(b)b.innerHTML='<span class="spin" aria-hidden="true"></span> Opening secure payment…';
   try{
-    const j=await api('/api/create-order',{plan});
+    const[j]=await Promise.all([api('/api/create-order',{plan}),script('https://checkout.razorpay.com/v1/checkout.js')]);
     if(!j.ok){toast(j.error||'Could not start the payment');return}
-    await script('https://checkout.razorpay.com/v1/checkout.js');
+    closeDlg();                       // the account popup would otherwise sit on top of Razorpay
+    $('#pay').hidden=true;            // hide the paywall while Razorpay is open
     const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:plan==='yearly'?'Pro for 1 year':'Pro for 1 month',prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
-      handler:async r=>{toast('Confirming your payment…');const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();closeDlg();toast(`Payment successful. Kharcha Pro is active until ${dShort(PROF.current_period_end)}.`)}else toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)},
-      modal:{ondismiss:()=>toast('Payment cancelled. You have not been charged.')}});
+      handler:async r=>{toast('Confirming your payment…');const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();toast(`Payment successful. Kharcha Pro is active until ${dShort(PROF.current_period_end)}.`,[],8000)}else{gate();toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)}},
+      modal:{ondismiss:()=>{gate();toast('Payment cancelled. You have not been charged.')}}});
     rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')+'. You have not been charged.',[],9000));
     rz.open();
-  }catch(e){toast('Could not open the payment window: '+(e.message||e))}
-  finally{if(b)b.disabled=false}
+  }catch(e){gate();toast('Could not open the payment window: '+(e.message||e))}
+  finally{paying=false;$$('[data-act=buy]').forEach(x=>x.disabled=false);if(b&&b.isConnected)b.textContent=label}
 }
 function openAcct(){
   const p=PROF||{};const pl=paidLive(p);const inTrial=Date.parse(p.trial_ends_at)>nowMs();let st;
