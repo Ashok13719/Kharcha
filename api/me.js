@@ -167,6 +167,39 @@ export default route(async (req, res) => {
       await sb(`/rest/v1/ca_shares?ca=eq.${q(me.id)}&client=eq.${q(String(b.client || ''))}&tax_year=eq.${q(Number(b.tax_year))}`, { method: 'DELETE' });
       return send(res, 200, { ok: true });
     }
+    /* ---------- split bills: UPI pay links ---------- */
+    case 'split_create': {
+      const upi = String(b.upi || '').trim();
+      const payee = String(b.payee_name || '').trim().slice(0, 60);
+      const title = String(b.title || '').trim().slice(0, 60);
+      const people = Array.isArray(b.people) ? b.people.slice(0, 20) : [];
+      if (!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9.-]{1,63}$/.test(upi)) return send(res, 400, { error: 'Enter a valid UPI ID, like name@okhdfcbank.' });
+      if (payee.length < 2) return send(res, 400, { error: 'Enter your name as friends know you.' });
+      if (title.length < 2) return send(res, 400, { error: 'Say what the bill was for.' });
+      if (!people.length) return send(res, 400, { error: 'Add at least one person.' });
+      const grp = code(8), rows = [];
+      for (const p of people) {
+        const name = String(p.name || '').trim().slice(0, 40), amount = Math.round(Number(p.amount) * 100) / 100;
+        if (name.length < 1) return send(res, 400, { error: 'Every person needs a name.' });
+        if (!(amount >= 1 && amount <= 100000)) return send(res, 400, { error: `${name}'s share must be between ₹1 and ₹1,00,000.` });
+        rows.push({ code: code(10), grp, owner: me.id, payee_name: payee, upi, title, person_name: name, amount, status: 'open' });
+      }
+      await sb('/rest/v1/pay_links', { method: 'POST', body: rows });
+      return send(res, 200, { ok: true, grp, links: rows.map(r => ({ code: r.code, person_name: r.person_name, amount: r.amount })) });
+    }
+    case 'split_list': {
+      const rows = await sb(`/rest/v1/pay_links?owner=eq.${q(me.id)}&select=code,grp,title,person_name,amount,status,upi,payee_name,claimed_at,paid_at,created_at&order=created_at.desc&limit=300`);
+      return send(res, 200, { ok: true, links: rows.map(r => ({ ...r, amount: Number(r.amount) })) });
+    }
+    case 'split_mark': {
+      const st = b.status === 'paid' ? 'paid' : 'open';
+      await sb(`/rest/v1/pay_links?owner=eq.${q(me.id)}&code=eq.${q(String(b.code || ''))}`, { method: 'PATCH', body: { status: st, paid_at: st === 'paid' ? new Date().toISOString() : null, ...(st === 'open' ? { claimed_at: null } : {}) } });
+      return send(res, 200, { ok: true });
+    }
+    case 'split_delete': {
+      await sb(`/rest/v1/pay_links?owner=eq.${q(me.id)}&grp=eq.${q(String(b.grp || ''))}`, { method: 'DELETE' });
+      return send(res, 200, { ok: true });
+    }
     default: return send(res, 400, { error: 'Unknown action.' });
   }
 });

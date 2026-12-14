@@ -139,3 +139,21 @@ alter table public.ca_shares enable row level security;
 
 create index if not exists profiles_family_owner on public.profiles(family_owner);
 create index if not exists payments_plan on public.payments(plan);
+
+-- Update 3 (UPI pay links). Also in migrations/003_pay_links.sql.
+create table if not exists public.pay_links (
+  code text primary key,
+  grp text not null,
+  owner uuid not null references public.profiles(id) on delete cascade,
+  payee_name text not null,
+  upi text not null,
+  title text not null,
+  person_name text not null,
+  amount numeric(12,2) not null check (amount > 0),
+  status text not null default 'open' check (status in ('open','claimed','paid')),
+  claimed_at timestamptz,
+  paid_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.pay_links enable row level security;
+create index if not exists pay_links_owner on public.pay_links(owner, created_at desc);

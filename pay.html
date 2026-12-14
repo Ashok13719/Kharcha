@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay your share · Kharcha</title>
+<meta name="theme-color" content="#ff4f00">
+<link rel="icon" href="/assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#16163a,#eef0ff);--bg:light-dark(#eef0f5,#0f1020);--sf:light-dark(#fff,#191a30);--sf2:light-dark(#f2f3f8,#23243f);--mute:light-dark(#5a5d75,#a2a5c4);--line:light-dark(#d9dbe6,#2e3052);--acc:#ff4f00;--green:light-dark(#0f8a5f,#45d39b);--disp:"Bricolage Grotesque",Geist,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
+.top{width:100%;max-width:440px;display:flex;align-items:center;gap:8px;font-weight:700;font-family:var(--disp);font-size:18px;color:var(--ink);text-decoration:none;margin-bottom:18px}
+.top img{width:26px;height:26px;border-radius:7px}
+.card{width:100%;max-width:440px;background:var(--sf);border-radius:28px;padding:28px 24px 24px;box-shadow:0 30px 70px -40px light-dark(#16163a66,#000);animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.who{display:flex;align-items:center;gap:12px}
+.who .av,.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--acc),#ffb347);color:#fff!important;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.who b{display:block;font-size:17px}.who span{color:var(--mute);font-size:14px}
+.amt{font-family:var(--disp);font-weight:800;font-size:clamp(56px,17vw,76px);letter-spacing:-.045em;line-height:1.12;margin:16px 0 2px;font-variant-numeric:tabular-nums}
+.for{color:var(--mute);margin:0 0 22px}.for b{color:var(--ink);font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .25s,filter .2s}
+.btn:active{transform:scale(.98)}
+.pri{background:var(--acc);color:#fff;box-shadow:0 14px 30px -14px var(--acc)}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.apps a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--sf2);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;transition:background .2s}
+.apps a:hover{background:color-mix(in srgb,var(--acc) 12%,var(--sf2))}
+.upi{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;border:1px dashed var(--line)}
+.upi small{display:block;color:var(--mute);font-size:12px}.upi b{font-size:16px;word-break:break-all}
+.copy{border:0;background:var(--sf2);color:var(--ink);font:inherit;font-weight:600;font-size:14px;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;flex:none}
+details.qr{margin-top:14px;border-radius:14px;background:var(--sf2)}
+details.qr summary{cursor:pointer;padding:12px 14px;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.qr summary::-webkit-details-marker{display:none}details.qr summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .25s}
+details.qr[open] summary::after{rotate:225deg}
+.qrb{padding:4px 14px 18px;text-align:center}.qrb canvas,.qrb img{width:220px;height:220px;background:#fff;padding:12px;border-radius:16px}
+.qrb p{color:var(--mute);font-size:14px;margin:10px 0 0}
+.done{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.done p{color:var(--mute);font-size:14px;margin:0 0 10px;text-align:center}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-height:50px;font-size:16px}
+.state{text-align:center;padding:10px 0 4px}
+.tick{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);display:grid;place-items:center;margin:0 auto 14px;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.state h2{font-family:var(--disp);font-size:26px;margin:0 0 6px;letter-spacing:-.02em}.state p{color:var(--mute);margin:0}
+.safe{max-width:440px;color:var(--mute);font-size:13px;text-align:center;margin:16px 0 0}
+.foot{max-width:440px;margin-top:22px;text-align:center;font-size:14px;color:var(--mute)}
+.foot a{color:var(--ink);font-weight:600}
+.err{text-align:center;padding:24px 0}
+.toast{position:fixed;bottom:24px;left:50%;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .25s,translate .25s;pointer-events:none}
+.toast.on{opacity:1;translate:-50% -6px}
+.skel{height:22px;border-radius:8px;background:var(--sf2);margin:10px 0;animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{to{opacity:.5}}
+
+/* ---- motion ---- */
+body{perspective:1400px}
+.card{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card.tilt{transition:transform .12s linear}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),light-dark(#ffffffaa,#ffffff14),transparent 45%);opacity:0;transition:opacity .4s}
+.card.tilt::before{opacity:1}
+.st{opacity:0;transform:translateY(14px);filter:blur(6px);animation:st .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*90ms + 120ms)}
+@keyframes st{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.who .av{animation:avIn .7s cubic-bezier(.3,1.5,.5,1) both .1s;position:relative}
+.who .av::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:avRing 1.6s ease-out .6s}
+@keyframes avIn{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+@keyframes avRing{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.5)}}
+.odo{display:inline-flex;align-items:flex-start;line-height:1.12}
+.odo .d{display:inline-block;height:1.12em;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.odo .d>span{display:flex;flex-direction:column;transform:translateY(calc(var(--n)*-1.12em));animation:roll 1.6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--k)*80ms + 300ms)}
+.odo .d>span>i{font-style:normal;height:1.12em;line-height:1.12;display:block}
+.odo .c{display:inline-block;animation:st .6s cubic-bezier(.2,.8,.2,1) both .25s}
+@keyframes roll{0%{transform:translateY(0);opacity:0}12%{opacity:1}}
+.pri{position:relative;overflow:hidden;isolation:isolate}
+.pri.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,#ffffff70 48%,transparent 66%);transform:translateX(-120%);animation:sh 1.4s cubic-bezier(.4,0,.2,1) 1.6s}
+@keyframes sh{to{transform:translateX(120%)}}
+.pri.glow{animation:st .7s cubic-bezier(.2,.8,.2,1) forwards,glow 2.6s ease-in-out 2.3s 2;animation-delay:calc(var(--i)*90ms + 120ms),2.3s}
+@keyframes glow{50%{box-shadow:0 18px 44px -8px var(--acc)}}
+.pri .rip{position:absolute;border-radius:50%;background:#ffffff66;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.pri svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.pri:hover svg{transform:translateX(4px)}
+.apps a{transition:background .2s,transform .2s cubic-bezier(.3,1.6,.5,1)}.apps a:hover{transform:translateY(-2px)}
+details.qr[open] .qrb svg{animation:qrIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes qrIn{from{clip-path:circle(0% at 50% 50%);transform:scale(.9) rotate(-4deg)}to{clip-path:circle(75% at 50% 50%)}}
+.copy{transition:background .25s,color .25s}.copy.ok{background:var(--green);color:#fff}
+.tick svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .55s cubic-bezier(.65,0,.35,1) forwards .3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.tick{position:relative}.tick::before,.tick::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);opacity:0;animation:burst 1s cubic-bezier(.2,.8,.2,1) .25s}
+.tick::after{animation-delay:.42s}
+@keyframes burst{from{transform:scale(.8);opacity:.8}to{transform:scale(2.1);opacity:0}}
+.state h2,.state p{animation:st .6s cubic-bezier(.2,.8,.2,1) both}.state h2{animation-delay:.35s}.state p{animation-delay:.45s}.state+.done{animation:st .6s cubic-bezier(.2,.8,.2,1) both .6s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.skel{background:linear-gradient(90deg,var(--sf2) 0,color-mix(in srgb,var(--sf2) 55%,var(--sf)) 50%,var(--sf2) 100%);background-size:200% 100%;animation:skw 1.3s linear infinite}@keyframes skw{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.st{opacity:1;transform:none;filter:none}.tick svg path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<a class="top" href="/"><img src="/assets/icon.svg" alt="">Kharcha</a>
+<main class="card" id="card" aria-live="polite"><div class="skel" style="width:60%"></div><div class="skel" style="height:64px;width:50%"></div><div class="skel"></div><div class="skel" style="height:56px"></div></main>
+<p class="safe" id="safe" hidden>Check that your UPI app shows the name above before you enter your PIN. Kharcha never handles the money: it goes straight from your bank to theirs.</p>
+<p class="foot">Sent with <a href="/">Kharcha</a>, the app that shows where your money goes. <a href="/">Try it free</a></p>
+<div class="toast" id="toast"></div><canvas id="fx" aria-hidden="true"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const code=(location.pathname.match(/^\/p\/([A-Za-z0-9]{10})/)||[])[1]||new URLSearchParams(location.search).get('c')||'';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+let D=null;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function odo(n){const t=inr(n);let k=0;return `<span class="odo" role="img" aria-label="${t}">${[...t].map(ch=>/\d/.test(ch)?`<span class="d" aria-hidden="true"><span style="--n:${ch};--k:${k++}">${[...'0123456789'].map(x=>`<i>${x}</i>`).join('')}</span></span>`:`<span class="c" aria-hidden="true">${ch}</span>`).join('')}</span>`}
+function coins(x,y){if(RM)return;const c=$('#fx'),g=c.getContext('2d'),dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const col=['#ff4f00','#ffb347','#1fa855','#ffd166','#6c63ff'],P=Array.from({length:70},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3,v=6+Math.random()*9;return{x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.35,s:i%5===0?14:5+Math.random()*5,c:col[i%col.length],coin:i%5===0}});
+  const t0=performance.now();(function f(t){g.clearRect(0,0,innerWidth,innerHeight);const k=(t-t0)/1600;
+    P.forEach(p=>{p.vy+=.32;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.globalAlpha=Math.max(0,1-k*k);g.translate(p.x,p.y);
+      if(p.coin){g.scale(Math.max(.15,Math.abs(Math.cos(p.r*2))),1);g.fillStyle='#ffc23d';g.beginPath();g.arc(0,0,p.s/2+2,0,7);g.fill();g.fillStyle='#a86a00';g.font=`700 ${p.s}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText('₹',0,1)}
+      else{g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2)}g.restore()});
+    if(k<1)requestAnimationFrame(f);else g.clearRect(0,0,innerWidth,innerHeight)})(t0)}
+function tilt(){const c=$('#card');if(RM||matchMedia('(pointer:coarse)').matches)return;
+  c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.classList.add('tilt');c.style.transform=`rotateX(${(.5-y)*4}deg) rotateY(${(x-.5)*5}deg)`;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')};
+  c.onpointerleave=()=>{c.classList.remove('tilt');c.style.transform=''}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.pri');if(!b||RM)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),650)});
+
+function link(scheme){const p=new URLSearchParams({pa:D.upi,pn:D.payee_name,am:Number(D.amount).toFixed(2),cu:'INR',tn:(D.title+' share').slice(0,50)});return scheme+'?'+p.toString().replace(/\+/g,'%20')}
+function render(){
+  const c=$('#card'),first=(D.payee_name||'?').trim()[0].toUpperCase();
+  if(D.status==='paid'){c.innerHTML=`<div class="state"><div class="tick"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>All settled</h2><p>${esc(D.payee_name)} has marked your ${inr(D.amount)} for ${esc(D.title)} as received.</p></div>`;return}
+  if(D.status==='claimed'){c.innerHTML=`<div class="state"><div class="tick"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Thanks, ${esc(D.person_name)}!</h2><p>${esc(D.payee_name)} can see that you've paid ${inr(D.amount)} for ${esc(D.title)}.</p></div>
+    <div class="done"><p>Haven't actually paid yet?</p><a class="btn pri" href="${esc(link('upi://pay'))}">Pay ${inr(D.amount)} with UPI</a></div>`;return}
+  const desk=!matchMedia('(pointer:coarse)').matches;
+  c.innerHTML=`<div class="who"><span class="av">${esc(first)}</span><div class="st" style="--i:0"><b>${esc(D.payee_name)}</b><span>asked you, ${esc(D.person_name)}, to pay your share</span></div></div>
+  <div class="amt">${odo(D.amount)}</div><p class="for st" style="--i:4">for <b>${esc(D.title)}</b></p>
+  <a class="btn pri shine glow st" style="--i:5" id="payBtn" href="${esc(link('upi://pay'))}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Pay ${inr(D.amount)} with UPI</a>
+  <div class="apps st" style="--i:6" aria-label="Open a specific app"><a href="${esc(link('tez://upi/pay'))}">GPay</a><a href="${esc(link('phonepe://pay'))}">PhonePe</a><a href="${esc(link('paytmmp://pay'))}">Paytm</a></div>
+  <div class="upi st" style="--i:7"><div><small>Or pay this UPI ID in any app</small><b data-upi>${esc(D.upi)}</b></div><button class="copy" id="cp">Copy</button></div>
+  <details class="qr st" style="--i:8"${desk?' open':''}><summary>${desk?'Scan with your phone':'Paying from another phone? Show QR'}</summary><div class="qrb"><div id="qr"></div><p>Scan with any UPI app. The amount is filled in for you.</p></div></details>
+  <div class="done st" style="--i:9"><p>Paid already?</p><button class="btn ghost" id="claim">I've paid ${esc(D.payee_name.split(' ')[0])}</button></div>`;
+  $('#safe').hidden=false;
+  $('#cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(D.upi);b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1600)}catch(err){toast(D.upi)}};tilt();
+  $('#claim').onclick=async e=>{e.target.disabled=true;e.target.textContent='Letting them know…';try{const r=await fetch('/api/pay',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({c:code,action:'claim'})});const j=await r.json();if(j.ok){D=j;const c=$('#card');c.style.transform='';const swap=()=>{render();const t=$('.tick');if(t){const q=t.getBoundingClientRect();setTimeout(()=>coins(q.left+q.width/2,q.top+q.height/2),380)}};if(RM||!c.animate){swap()}else{c.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.97)'}],{duration:200,easing:'ease-in'}).onfinish=()=>{swap();c.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}}}else throw 0}catch(err){e.target.disabled=false;e.target.textContent='Try again';toast('Could not reach Kharcha. Check your connection.')}};
+  const qr=()=>{if(!window.qrcode)return setTimeout(qr,150);const q=qrcode(0,'M');q.addData(link('upi://pay'));q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:5,margin:0,scalable:true});const s=$('#qr svg');if(s){s.setAttribute('width','220');s.setAttribute('height','220');s.style.cssText='background:#fff;padding:12px;border-radius:16px'}};qr();
+}
+fetch('/api/pay?c='+encodeURIComponent(code)).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);D=j;document.title=`Pay ${inr(j.amount)} to ${j.payee_name} · Kharcha`;render()})
+  .catch(e=>{$('#card').innerHTML=`<div class="err"><h2 style="font-family:var(--disp)">Link not found</h2><p style="color:var(--mute)">${esc(e.message||'This payment link is not valid.')} Ask the person who sent it for a new one.</p></div>`});
+}
+</script>
+</body>
+</html>
