@@ -82,7 +82,11 @@ export async function rzp(path, { method = 'GET', body } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j?.error?.description || `Razorpay error ${r.status}`);
+  if (!r.ok) {
+    const err = new Error(j?.error?.description || `Razorpay error ${r.status}`);
+    err.status = r.status;
+    throw err;
+  }
   return j;
 }
 

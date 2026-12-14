@@ -422,7 +422,7 @@ dialog::backdrop{background:#0009}
     <h1>Your free trial has ended</h1>
     <p>Your transactions, budgets and rules are safe in your account. Pick a plan to keep tracking.</p>
     <div class="plans" id="plans"></div>
-    <div class="prow"><small class="mute">UPI AutoPay, cards and net banking via Razorpay. Cancel anytime.</small><span><button class="link" data-act="exportAll">Copy my data as CSV</button><button class="link" data-act="signout">Sign out</button></span></div>
+    <div class="prow"><small class="mute">UPI, cards and net banking via Razorpay. One-time payment, nothing renews automatically.</small><span><button class="link" data-act="exportAll">Copy my data as CSV</button><button class="link" data-act="signout">Sign out</button></span></div>
   </div>
 </div>
 
@@ -1115,7 +1115,7 @@ function paidLive(p=PROF){return!!p&&['active','authenticated'].includes(p.sub_s
 function hasAccess(p=PROF){return!!p&&(p.is_admin||Date.parse(p.trial_ends_at)>nowMs()||(!!p.comp_until&&Date.parse(p.comp_until)>nowMs())||paidLive(p))}
 function planStatus(){const p=PROF;if(!p)return'Account';if(paidLive(p))return p.sub_status==='authenticated'?'Pro':'Pro';if(p.comp_until&&Date.parse(p.comp_until)>nowMs())return'Pro (gifted)';if(p.is_admin)return'Admin';const d=Math.ceil((Date.parse(p.trial_ends_at)-nowMs())/864e5);return d>0?`Trial · ${d} day${d>1?'s':''} left`:'Trial ended'}
 async function loadProfile(){if(!USER)return;const{data}=await SBC.from('profiles').select('*').eq('id',USER.id).maybeSingle();if(data)PROF=data;else if(!PROF)PROF={trial_ends_at:new Date(nowMs()+7*864e5).toISOString()};$('#pill').textContent=planStatus()}
-function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>Billed every month. Cancel anytime.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, billed once a year.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
+function plansHTML(){const P=CFG?.prices||{monthly:49,yearly:399};const sv=Math.round((1-P.yearly/(P.monthly*12))*100);return`<div class="plan"><h3>Monthly</h3><div class="pr">₹${P.monthly}<small> / month</small></div><p>One payment for 30 days of Pro. No auto-renewal.</p><button class="btn ghost" data-act="buy" data-plan="monthly">Choose monthly</button></div><div class="plan best"><span class="badge">Save ${sv}%</span><h3>Yearly</h3><div class="pr">₹${P.yearly}<small> / year</small></div><p>About ₹${Math.round(P.yearly/12)} a month, one payment for 365 days.</p><button class="btn pri" data-act="buy" data-plan="yearly">Choose yearly</button></div>`}
 function gate(){const ok=hasAccess();$('#pay').hidden=ok||!USER;if(!ok&&USER)$('#plans').innerHTML=plansHTML()}
 async function api(path,body){const{data}=await SBC.auth.getSession();const tok=data.session?.access_token||'';let r;try{r=await fetch(path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})})}catch(e){return{ok:false,error:'Network error. Check your connection.'}}let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,...j}}
 async function push(){
@@ -1130,25 +1130,27 @@ async function buy(plan,b){
   if(!CFG?.razorpayKeyId){toast('Payments are not switched on yet. Please try again soon.');return}
   if(b)b.disabled=true;
   try{
-    const j=await api('/api/subscribe',{plan});
+    const j=await api('/api/create-order',{plan});
     if(!j.ok){toast(j.error||'Could not start the payment');return}
     await script('https://checkout.razorpay.com/v1/checkout.js');
-    const rz=new window.Razorpay({key:j.key,subscription_id:j.subscription_id,name:'Kharcha',description:(plan==='yearly'?'Yearly':'Monthly')+' plan'+(j.starts?' · first charge on '+dShort(j.starts):''),prefill:{email:j.email,name:j.name},theme:{color:'#ff4f00'},
-      handler:async r=>{const v=await api('/api/verify',r);if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();closeDlg();toast('Payment successful. Welcome to Kharcha Pro!')}else toast(v.error||'We could not confirm the payment yet. If money was taken, your account updates within a few minutes.')}});
-    rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')));
+    const rz=new window.Razorpay({key:j.key,order_id:j.order_id,amount:j.amount,currency:j.currency,name:'Kharcha',description:plan==='yearly'?'Pro for 1 year':'Pro for 1 month',prefill:{email:j.email,name:j.name},notes:{plan},theme:{color:'#ff4f00'},
+      handler:async r=>{toast('Confirming your payment…');const v=await api('/api/verify-payment',{razorpay_payment_id:r.razorpay_payment_id,razorpay_order_id:r.razorpay_order_id,razorpay_signature:r.razorpay_signature});if(v.ok){if(v.profile)PROF=v.profile;$('#pill').textContent=planStatus();gate();closeDlg();toast(`Payment successful. Kharcha Pro is active until ${dShort(PROF.current_period_end)}.`)}else toast(v.error||'We could not confirm the payment. If money was taken, contact support with your payment ID: '+r.razorpay_payment_id,[],12000)},
+      modal:{ondismiss:()=>toast('Payment cancelled. You have not been charged.')}});
+    rz.on('payment.failed',e=>toast('Payment failed: '+(e?.error?.description||'please try again')+'. You have not been charged.',[],9000));
     rz.open();
   }catch(e){toast('Could not open the payment window: '+(e.message||e))}
   finally{if(b)b.disabled=false}
 }
 function openAcct(){
   const p=PROF||{};const pl=paidLive(p);const inTrial=Date.parse(p.trial_ends_at)>nowMs();let st;
-  if(pl)st=p.sub_status==='authenticated'?`${p.plan==='yearly'?'Yearly':'Monthly'} plan. Your first charge is on ${dShort(p.trial_ends_at)}, when the trial ends.`:`${p.plan==='yearly'?'Yearly':'Monthly'} plan · ${p.cancel_at_period_end?'cancelled, Pro until':'renews on'} ${dShort(p.current_period_end)}.`;
+  if(pl&&!p.sub_id)st=`${p.plan==='yearly'?'Yearly':'Monthly'} plan · Pro until ${dShort(p.current_period_end)}. Buy again any time to add more time.`;
+  else if(pl)st=p.sub_status==='authenticated'?`${p.plan==='yearly'?'Yearly':'Monthly'} plan. Your first charge is on ${dShort(p.trial_ends_at)}, when the trial ends.`:`${p.plan==='yearly'?'Yearly':'Monthly'} plan · ${p.cancel_at_period_end?'cancelled, Pro until':'renews on'} ${dShort(p.current_period_end)}.`;
   else if(p.comp_until&&Date.parse(p.comp_until)>nowMs())st=`Free access until ${dShort(p.comp_until)}.`;
   else{const d=Math.ceil((Date.parse(p.trial_ends_at)-nowMs())/864e5);st=d>0?`Free trial ends on ${dShort(p.trial_ends_at)}.`:'Your free trial has ended.'}
   openDlg(`<button class="btn sm x" data-act="close">Close</button><h2>Your account</h2><p class="mute" style="margin:0">${esc(p.name?p.name+' · ':'')}${esc(USER?.email)}</p>
   <div class="isum"><div><b style="font-size:20px">${esc(planStatus())}</b><span>${esc(st)}</span></div></div>
-  ${pl?'':`<h3 style="margin:18px 0 12px">Upgrade to Pro</h3><div class="plans">${plansHTML()}</div><p class="mute" style="font-size:14px;margin:12px 0 0">${inTrial?"Subscribe now and you won't be charged until your trial ends. ":''}UPI AutoPay, cards and net banking via Razorpay.</p>`}
-  <div class="dfoot" style="margin-top:16px">${p.is_admin?'<a class="btn ghost sp" href="/admin">Admin panel</a>':''}${pl&&!p.cancel_at_period_end?'<button class="btn ghost" data-act="cancelSub">Cancel subscription</button>':''}<button class="btn ghost danger" data-act="delacct">Delete account</button><button class="btn" data-act="signout">Sign out</button></div>`);
+  ${pl&&p.sub_id?'':`<h3 style="margin:18px 0 12px">${pl?'Add more time':'Upgrade to Pro'}</h3><div class="plans">${plansHTML()}</div><p class="mute" style="font-size:14px;margin:12px 0 0">${inTrial?"Paying now adds the time after your trial. ":''}UPI, cards and net banking via Razorpay. Nothing renews automatically.</p>`}
+  <div class="dfoot" style="margin-top:16px">${p.is_admin?'<a class="btn ghost sp" href="/admin">Admin panel</a>':''}${pl&&p.sub_id&&!p.cancel_at_period_end?'<button class="btn ghost" data-act="cancelSub">Cancel subscription</button>':''}<button class="btn ghost danger" data-act="delacct">Delete account</button><button class="btn" data-act="signout">Sign out</button></div>`);
 }
 function showAuth(m){
   AMODE=m||AMODE;$('#auth').hidden=false;
